@@ -181,3 +181,24 @@ a { color: var(--brand); }
 @media (max-width: 48rem) {
   .itinerary-list, .itinerary-grid { grid-template-columns: minmax(0, 1fr); }
 }
+
+.place-form, .place-form-panel { display: grid; align-content: start; gap: .875rem; }
+.place-form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; gap: 1rem; }
+.place-form-edit { max-width: 42rem; }
+.place-coordinate-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .75rem; }
+.place-field { display: grid; align-content: start; gap: .375rem; font-weight: 650; }
+.place-field :is(input, textarea) { min-width: 0; min-height: 2.75rem; padding: .5rem .75rem; border: 1px solid #84998d; border-radius: 8px; color: var(--ink); background: var(--surface); font: inherit; font-weight: 400; }
+.place-field textarea { resize: vertical; }
+.place-field [aria-invalid="true"] { border-color: #a6615c; }
+.place-field-error { color: #862f2a; font-size: .875rem; }
+.place-editor-actions, .place-detail-actions { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: end; gap: .625rem; }
+.place-button-link { display: inline-flex; align-items: center; justify-content: center; text-decoration: none; }
+.place-save-notice { margin-bottom: 1rem; padding: .625rem .75rem; border-radius: 8px; background: var(--accent); color: var(--brand); }
+
+@media (max-width: 48rem) {
+  .place-form-grid { grid-template-columns: minmax(0, 1fr); }
+}
+
+@media (max-width: 24rem) {
+  .place-coordinate-fields { grid-template-columns: minmax(0, 1fr); }
+}

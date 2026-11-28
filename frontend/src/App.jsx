@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Link, NavLink, Route, Routes } from 'react-router'
 import ExplorePlaces from './places/ExplorePlaces.jsx'
 import PlaceDetails from './places/PlaceDetails.jsx'
+import PlaceEditorPage from './places/PlaceEditorPage.jsx'
 import SavedPlaces from './favorites/SavedPlaces.jsx'
 import ItinerariesPage from './itineraries/ItinerariesPage.jsx'
 import ItineraryDetails from './itineraries/ItineraryDetails.jsx'
@@ -23,6 +24,7 @@ export default function App() {
             <NavLink className="nav-link" to="/" end>Explorar</NavLink>
             <NavLink className="nav-link" to="/salvos">Salvos</NavLink>
             <NavLink className="nav-link" to="/roteiros">Roteiros</NavLink>
+            <NavLink className="nav-link" to="/lugares/novo">Novo lugar</NavLink>
             {session ? (
               <>
                 <NavLink className="nav-link" to="/conta">Minha conta</NavLink>
@@ -41,6 +43,8 @@ export default function App() {
           <Route path="/entrar" element={<AuthPage key="login" />} />
           <Route path="/cadastro" element={<AuthPage key="register" isRegistering />} />
           <Route element={<RequireSession />}>
+            <Route path="/lugares/novo" element={<PlaceEditorPage />} />
+            <Route path="/lugares/:placeId/editar" element={<PlaceEditorPage />} />
             <Route path="/conta" element={<AccountPage />} />
             <Route path="/salvos" element={<SavedPlaces />} />
             <Route path="/roteiros" element={<ItinerariesPage />} />
