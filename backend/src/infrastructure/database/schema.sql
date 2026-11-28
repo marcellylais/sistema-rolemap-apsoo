@@ -24,6 +24,24 @@ CREATE TABLE IF NOT EXISTS places (
   created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 
+CREATE TABLE IF NOT EXISTS place_photos (
+  id TEXT PRIMARY KEY NOT NULL,
+  place_id TEXT NOT NULL REFERENCES places(id) ON DELETE CASCADE,
+  uploader_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  filename TEXT NOT NULL UNIQUE,
+  original_name TEXT NOT NULL,
+  mime_type TEXT NOT NULL CHECK (
+    mime_type IN ('image/jpeg', 'image/png', 'image/webp')
+  ),
+  size_bytes INTEGER NOT NULL CHECK (size_bytes > 0),
+  caption TEXT NOT NULL DEFAULT '',
+  created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE INDEX IF NOT EXISTS place_photos_place_created_at
+  ON place_photos(place_id, created_at, id);
+
+
 CREATE TABLE IF NOT EXISTS reviews (
   id TEXT PRIMARY KEY NOT NULL,
   rating INTEGER NOT NULL CHECK (typeof(rating) = 'integer' AND rating BETWEEN 1 AND 5),

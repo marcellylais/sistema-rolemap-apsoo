@@ -4,6 +4,7 @@ import { User } from '../src/domain/entities/User.js';
 import { Place } from '../src/domain/entities/Place.js';
 import { Review } from '../src/domain/entities/Review.js';
 import { Itinerary } from '../src/domain/entities/Itinerary.js';
+import { PlacePhoto } from '../src/domain/entities/PlacePhoto.js';
 import { ValidationError, PermissionError, DuplicatePlaceError } from '../src/domain/errors/DomainError.js';
 
 const makeUser = (id = 'u1', role = 'user') => new User({ id, name: ' Ana ', email: 'ANA@example.com', passwordHash: 'hash', role });
@@ -83,4 +84,59 @@ test('usuário sem permissão não pode editar lugar', () => {
   const place = makePlace();
   assert.equal(place.canBeEditedBy(makeUser('other')), false);
   assert.throws(() => place.updateDescription({ title: 'Invadido' }, makeUser('other')), PermissionError);
+});
+
+test('cria fotografia válida associada a um lugar', () => {
+  const photo = new PlacePhoto({
+    id: 'photo-1',
+    placeId: 'place-1',
+    uploaderId: 'user-1',
+    filename: 'arquivo-gerado.jpg',
+    originalName: 'entrada-do-parque.jpg',
+    mimeType: 'image/jpeg',
+    sizeBytes: 2048,
+    caption: 'Entrada principal',
+  });
+
+  assert.equal(photo.id, 'photo-1');
+  assert.equal(photo.placeId, 'place-1');
+  assert.equal(photo.uploaderId, 'user-1');
+  assert.equal(photo.caption, 'Entrada principal');
+});
+
+test('rejeita fotografia com formato não permitido', () => {
+  assert.throws(
+    () => new PlacePhoto({
+      id: 'photo-1',
+      placeId: 'place-1',
+      uploaderId: 'user-1',
+      filename: 'documento.pdf',
+      originalName: 'documento.pdf',
+      mimeType: 'application/pdf',
+      sizeBytes: 2048,
+    }),
+    ValidationError,
+  );
+});
+
+test('controla quem pode excluir uma fotografia', () => {
+  const photo = new PlacePhoto({
+    id: 'photo-1',
+    placeId: 'place-1',
+    uploaderId: 'user-1',
+    filename: 'foto.jpg',
+    originalName: 'foto.jpg',
+    mimeType: 'image/jpeg',
+    sizeBytes: 2048,
+  });
+
+  const place = {
+    id: 'place-1',
+    authorId: 'author-1',
+  };
+
+  assert.equal(photo.canBeDeletedBy({ id: 'user-1' }, place), true);
+  assert.equal(photo.canBeDeletedBy({ id: 'author-1' }, place), true);
+  assert.equal(photo.canBeDeletedBy({ id: 'admin-1', role: 'admin' }, place), true);
+  assert.equal(photo.canBeDeletedBy({ id: 'other-user' }, place), false);
 });
