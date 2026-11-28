@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react'
-import { Link, useSearchParams } from 'react-router'
+import { useSearchParams } from 'react-router'
 import { useApiResource } from '../useApiResource.js'
-import PlaceRating from './PlaceRating.jsx'
+import PlaceList from './PlaceList.jsx'
 
 const nearbyRadiusKm = 5
 const categoryCollator = new Intl.Collator('pt-BR')
@@ -148,20 +148,7 @@ export default function ExplorePlaces({ nearby, setNearby }) {
           <p className="message-panel">{path ? 'Nenhum lugar encontrado com esses filtros.' : 'Ainda não há lugares cadastrados.'}</p>
         )}
         {places.length > 0 && (
-          <ul className="place-list">
-            {places.map((place) => (
-              <li key={place.id}>
-                <Link className="place-card" to={`/lugares/${encodeURIComponent(place.id)}${searchParams.size ? `?${searchParams}` : ''}`}>
-                  <div className="place-copy">
-                    <h3>{place.title}</h3>
-                    <p className="muted">{place.category}</p>
-                  </div>
-                  <PlaceRating value={place.averageRating} />
-                  <span className="place-arrow" aria-hidden="true">›</span>
-                </Link>
-              </li>
-            ))}
-          </ul>
+          <PlaceList places={places} search={searchParams.size ? `?${searchParams}` : ''} />
         )}
       </section>
     </>

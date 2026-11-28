@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Link, NavLink, Route, Routes } from 'react-router'
 import ExplorePlaces from './places/ExplorePlaces.jsx'
 import PlaceDetails from './places/PlaceDetails.jsx'
+import SavedPlaces from './favorites/SavedPlaces.jsx'
 import AccountPage from './auth/AccountPage.jsx'
 import AuthPage from './auth/AuthPage.jsx'
 import RequireSession from './auth/RequireSession.jsx'
@@ -17,6 +18,7 @@ export default function App() {
           <Link className="brand" to="/" aria-label="Rolemap, início">rolemap</Link>
           <nav className="site-nav" aria-label="Principal">
             <NavLink className="nav-link" to="/" end>Explorar</NavLink>
+            <NavLink className="nav-link" to="/salvos">Salvos</NavLink>
             {session ? (
               <>
                 <NavLink className="nav-link" to="/conta">Minha conta</NavLink>
@@ -36,6 +38,7 @@ export default function App() {
           <Route path="/cadastro" element={<AuthPage key="register" isRegistering />} />
           <Route element={<RequireSession />}>
             <Route path="/conta" element={<AccountPage />} />
+            <Route path="/salvos" element={<SavedPlaces />} />
           </Route>
           <Route path="*" element={
             <div className="message-panel">
