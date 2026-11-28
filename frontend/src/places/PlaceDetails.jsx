@@ -1,0 +1,37 @@
+import { Link, useLocation, useParams } from 'react-router'
+import { useApiResource } from '../useApiResource.js'
+import PlaceRating from './PlaceRating.jsx'
+
+export default function PlaceDetails() {
+  const { placeId } = useParams()
+  const { search } = useLocation()
+  const place = useApiResource(`/places/${encodeURIComponent(placeId)}`)
+
+  return (
+    <>
+      <Link className="back-link" to={`/${search}`}>← Voltar para explorar</Link>
+      {place.loading && <p className="message-panel" role="status">Carregando lugar…</p>}
+      {place.error && (
+        <div className="message-panel">
+          <p role="alert">{place.error.status === 404 ? 'Lugar não encontrado.' : 'Não foi possível carregar o lugar.'}</p>
+          {place.error.status !== 404 && (
+            <button className="button" type="button" onClick={place.retry}>Tentar novamente</button>
+          )}
+        </div>
+      )}
+      {place.data && (
+        <article>
+          <div className="place-hero">
+            <span className="category-label">{place.data.category}</span>
+            <h1>{place.data.title}</h1>
+          </div>
+          <div className="detail-rating"><PlaceRating value={place.data.averageRating} /></div>
+          <section className="place-description" aria-labelledby="about-heading">
+            <h2 id="about-heading">Sobre o lugar</h2>
+            <p>{place.data.description || 'Este lugar ainda não tem descrição.'}</p>
+          </section>
+        </article>
+      )}
+    </>
+  )
+}
