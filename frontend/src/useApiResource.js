@@ -15,17 +15,26 @@ export function useApiResource(path, request = apiRequest) {
         if (!controller.signal.aborted) setResult({ path, request, attempt, data })
       },
       (error) => {
-        if (!controller.signal.aborted) setResult({ path, request, attempt, error })
+        if (!controller.signal.aborted) {
+          setResult((previous) => ({
+            path,
+            request,
+            attempt,
+            error,
+            data: previous?.path === path && previous.request === request ? previous.data : undefined,
+          }))
+        }
       },
     )
 
     return () => controller.abort()
   }, [path, request, attempt])
 
-  const current = result?.path === path && result.request === request && result.attempt === attempt ? result : null
+  const resource = result?.path === path && result.request === request ? result : null
+  const current = resource?.attempt === attempt ? resource : null
 
   return {
-    data: current?.data,
+    data: resource?.data,
     error: current?.error,
     loading: Boolean(path && !current),
     retry: () => setAttempt((previous) => previous + 1),

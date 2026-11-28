@@ -1,6 +1,7 @@
 import { Link, useLocation, useParams } from 'react-router'
 import { useApiResource } from '../useApiResource.js'
 import PlaceRating from './PlaceRating.jsx'
+import PlaceReviews from './PlaceReviews.jsx'
 
 export default function PlaceDetails() {
   const { placeId } = useParams()
@@ -10,16 +11,18 @@ export default function PlaceDetails() {
   return (
     <>
       <Link className="back-link" to={`/${search}`}>← Voltar para explorar</Link>
-      {place.loading && <p className="message-panel" role="status">Carregando lugar…</p>}
+      {place.loading && !place.data && <p className="message-panel" role="status">Carregando lugar…</p>}
       {place.error && (
         <div className="message-panel">
-          <p role="alert">{place.error.status === 404 ? 'Lugar não encontrado.' : 'Não foi possível carregar o lugar.'}</p>
+          <p role="alert">
+            {place.error.status === 404 ? 'Lugar não encontrado.' : 'Não foi possível carregar os dados do lugar.'}
+          </p>
           {place.error.status !== 404 && (
             <button className="button" type="button" onClick={place.retry}>Tentar novamente</button>
           )}
         </div>
       )}
-      {place.data && (
+      {place.data && place.error?.status !== 404 && (
         <article>
           <div className="place-hero">
             <span className="category-label">{place.data.category}</span>
@@ -30,6 +33,12 @@ export default function PlaceDetails() {
             <h2 id="about-heading">Sobre o lugar</h2>
             <p>{place.data.description || 'Este lugar ainda não tem descrição.'}</p>
           </section>
+          <PlaceReviews
+            key={placeId}
+            placeId={placeId}
+            placeTitle={place.data.title}
+            refreshPlace={place.retry}
+          />
         </article>
       )}
     </>
