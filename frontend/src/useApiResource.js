@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { apiRequest } from './api.js'
 
-export function useApiResource(path) {
+export function useApiResource(path, request = apiRequest) {
   const [result, setResult] = useState(null)
   const [attempt, setAttempt] = useState(0)
 
@@ -10,19 +10,19 @@ export function useApiResource(path) {
 
     const controller = new AbortController()
 
-    apiRequest(path, { signal: controller.signal }).then(
+    request(path, { signal: controller.signal }).then(
       (data) => {
-        if (!controller.signal.aborted) setResult({ path, attempt, data })
+        if (!controller.signal.aborted) setResult({ path, request, attempt, data })
       },
       (error) => {
-        if (!controller.signal.aborted) setResult({ path, attempt, error })
+        if (!controller.signal.aborted) setResult({ path, request, attempt, error })
       },
     )
 
     return () => controller.abort()
-  }, [path, attempt])
+  }, [path, request, attempt])
 
-  const current = result?.path === path && result.attempt === attempt ? result : null
+  const current = result?.path === path && result.request === request && result.attempt === attempt ? result : null
 
   return {
     data: current?.data,

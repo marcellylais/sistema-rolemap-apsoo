@@ -9,8 +9,14 @@ export class ApiError extends Error {
   }
 }
 
-export async function apiRequest(path, options) {
-  const response = await fetch(`${apiUrl}${path}`, options)
+export async function apiRequest(path, { json, headers: requestHeaders, ...options } = {}) {
+  const headers = new Headers(requestHeaders)
+  if (json !== undefined) {
+    headers.set('Content-Type', 'application/json')
+    options.body = JSON.stringify(json)
+  }
+
+  const response = await fetch(`${apiUrl}${path}`, { ...options, headers })
 
   if (!response.ok) {
     throw new ApiError(response.status)
