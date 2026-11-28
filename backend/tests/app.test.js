@@ -372,7 +372,7 @@ test('disponibiliza Swagger UI e documenta todas as famílias de rotas', async (
 
   assert.equal(
     swaggerSpec.paths['/api/places/search'].get.parameters.length,
-    6,
+    7,
   );
 
   assert.equal(

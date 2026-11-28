@@ -135,3 +135,99 @@ test('excluir lugar inexistente retorna false', () => {
   try { assert.equal(service.delete('missing', authenticatedUser('u1')), false); }
   finally { database.close(); }
 });
+
+test('cadastra lugar com etiquetas e remove duplicatas', () => {
+  const { database, service } = setup();
+
+  try {
+    const created = service.create(
+      placeData({
+        tags: ['natureza', ' Lazer ', 'NATUREZA', 'família'],
+      }),
+      authenticatedUser('u1'),
+    );
+
+    assert.deepEqual(created.tags, ['natureza', 'Lazer', 'família']);
+    assert.deepEqual(
+      service.findById(created.id).tags,
+      ['família', 'Lazer', 'natureza'],
+    );
+  } finally {
+    database.close();
+  }
+});
+
+test('rejeita etiquetas inválidas no cadastro', () => {
+  const { database, service } = setup();
+
+  try {
+    assert.throws(
+      () => service.create(
+        placeData({ tags: 'natureza' }),
+        authenticatedUser('u1'),
+      ),
+      ValidationError,
+    );
+
+    assert.throws(
+      () => service.create(
+        placeData({ tags: ['natureza', ' '] }),
+        authenticatedUser('u1'),
+      ),
+      ValidationError,
+    );
+  } finally {
+    database.close();
+  }
+});
+
+test('preserva etiquetas quando a edicao nao informa o campo tags', () => {
+  const { database, service } = setup();
+
+  try {
+    const created = service.create(
+      placeData({ tags: ['natureza', 'lazer'] }),
+      authenticatedUser('u1'),
+    );
+
+    assert.equal(
+      service.update(
+        created.id,
+        { title: 'Parque atualizado' },
+        authenticatedUser('u1'),
+      ),
+      true,
+    );
+
+    assert.deepEqual(
+      service.findById(created.id).tags,
+      ['lazer', 'natureza'],
+    );
+  } finally {
+    database.close();
+  }
+});
+
+test('remove todas as etiquetas quando recebe um array vazio na edicao', () => {
+  const { database, service } = setup();
+
+  try {
+    const created = service.create(
+      placeData({ tags: ['natureza', 'lazer'] }),
+      authenticatedUser('u1'),
+    );
+
+    assert.equal(
+      service.update(
+        created.id,
+        { tags: [] },
+        authenticatedUser('u1'),
+      ),
+      true,
+    );
+
+    assert.deepEqual(service.findById(created.id).tags, []);
+  } finally {
+    database.close();
+  }
+});

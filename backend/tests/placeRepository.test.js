@@ -170,3 +170,109 @@ test('criação rejeita coordenadas inválidas e exclusão retorna se removeu re
     assert.equal(repository.delete('p1'), false);
   } finally { database.close(); }
 });
+
+
+test('cadastra e recupera as etiquetas associadas ao lugar', () => {
+  const { database, repository } = setup();
+
+  try {
+    repository.create(makePlace('p1', {
+      tags: ['ao ar livre', 'lazer', 'família'],
+    }));
+
+    const found = repository.findById('p1');
+
+    assert.deepEqual(found.tags, ['ao ar livre', 'família', 'lazer']);
+  } finally {
+    database.close();
+  }
+});
+
+test('atualiza e remove as etiquetas de um lugar', () => {
+  const { database, repository } = setup();
+
+  try {
+    repository.create(makePlace('p1', {
+      tags: ['natureza', 'lazer'],
+    }));
+
+    const updatedPlace = makePlace('p1', {
+      title: 'Parque atualizado',
+      tags: ['turismo', 'família'],
+    });
+
+    assert.equal(repository.update(updatedPlace, makeUser('author')), true);
+    assert.deepEqual(
+      repository.findById('p1').tags,
+      ['família', 'turismo'],
+    );
+
+    const placeWithoutTags = makePlace('p1', { tags: [] });
+
+    assert.equal(repository.update(placeWithoutTags, makeUser('author')), true);
+    assert.deepEqual(repository.findById('p1').tags, []);
+  } finally {
+    database.close();
+  }
+});
+
+test('filtra lugares por uma ou mais etiquetas sem diferenciar maiúsculas', () => {
+  const { database, repository } = setup();
+
+  try {
+    repository.create(makePlace('p1', {
+      tags: ['lazer', 'natureza'],
+    }));
+
+    repository.create(makePlace('p2', {
+      title: 'Museu',
+      category: 'cultura',
+      tags: ['história', 'turismo'],
+    }));
+
+    repository.create(makePlace('p3', {
+      title: 'Praça',
+      tags: ['família'],
+    }));
+
+    assert.deepEqual(
+      repository.search({ tags: ['NATUREZA'] }).map(({ id }) => id),
+      ['p1'],
+    );
+
+    assert.deepEqual(
+      repository.search({ tags: ['turismo', 'família'] }).map(({ id }) => id),
+      ['p2', 'p3'],
+    );
+  } finally {
+    database.close();
+  }
+});
+
+test('reutiliza etiquetas iguais em lugares diferentes', () => {
+  const { database, repository } = setup();
+
+  try {
+    repository.create(makePlace('p1', {
+      tags: ['lazer'],
+    }));
+
+    repository.create(makePlace('p2', {
+      title: 'Praça',
+      tags: ['lazer'],
+    }));
+
+    const tags = database.prepare(`
+      SELECT id, name FROM tags WHERE name = ?
+    `).all('lazer');
+
+    assert.equal(tags.length, 1);
+
+    assert.deepEqual(
+      repository.findAll().map((place) => place.tags),
+      [['lazer'], ['lazer']],
+    );
+  } finally {
+    database.close();
+  }
+});

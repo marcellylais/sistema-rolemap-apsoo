@@ -171,3 +171,79 @@ test('rejeita PlaceService sem qualquer método requerido', () => {
     assert.throws(() => new PlaceController(service), /PlaceService with place operations/);
   }
 });
+
+test('cria lugar encaminhando etiquetas permitidas ao serviço', async () => {
+  const { controller, calls } = makeController();
+  const response = createResponse();
+
+  await controller.create({
+    user: { id: 'u1', role: 'user' },
+    body: {
+      title: 'Parque',
+      description: 'Área verde',
+      category: 'natureza',
+      latitude: 0,
+      longitude: 1,
+      tags: ['natureza', 'lazer'],
+      authorId: 'attacker',
+    },
+  }, response);
+
+  assert.equal(response.statusCode, 201);
+  assert.deepEqual(calls[0].args, [
+    {
+      title: 'Parque',
+      description: 'Área verde',
+      category: 'natureza',
+      latitude: 0,
+      longitude: 1,
+      tags: ['natureza', 'lazer'],
+    },
+    { id: 'u1', role: 'user' },
+  ]);
+});
+
+test('atualiza lugar encaminhando etiquetas ao serviço', async () => {
+  const { controller, calls } = makeController();
+  const response = createResponse();
+
+  await controller.update({
+    params: { id: 'p1' },
+    user: { id: 'u1', role: 'user' },
+    body: {
+      title: 'Parque atualizado',
+      tags: ['família', 'turismo'],
+    },
+  }, response);
+
+  assert.equal(response.statusCode, 200);
+  assert.deepEqual(calls[0].args, [
+    'p1',
+    {
+      title: 'Parque atualizado',
+      tags: ['família', 'turismo'],
+    },
+    { id: 'u1', role: 'user' },
+  ]);
+});
+
+test('interpreta etiquetas na busca por query string', async () => {
+  const { controller, calls } = makeController();
+  const response = createResponse();
+
+  await controller.search({
+    query: {
+      tags: 'natureza,lazer',
+    },
+  }, response);
+
+  assert.equal(response.statusCode, 200);
+  assert.deepEqual(calls[0], {
+    method: 'search',
+    args: [
+      {
+        tags: ['natureza', 'lazer'],
+      },
+    ],
+  });
+});
