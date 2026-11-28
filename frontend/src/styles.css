@@ -95,7 +95,7 @@ a { color: var(--brand); }
 .nav-primary:hover, .nav-primary[aria-current="page"]:hover { background: #123e2d; }
 .site-nav .button { min-height: 2.3rem; font-size: .875rem; }
 
-.auth-layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(1rem, 4vw, 2.5rem); align-items: center; }
+.auth-layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(1rem, 4vw, 2.5rem); align-items: start; }
 .auth-intro { display: grid; align-content: center; gap: 1rem; min-height: 28rem; padding: clamp(1.5rem, 5vw, 3rem); background: var(--brand); color: var(--surface); border-radius: var(--radius); }
 .auth-intro .auth-brand { font-size: 1.375rem; font-weight: 800; color: #d6ebae; }
 .auth-intro p:last-child { max-width: 13ch; font-size: clamp(2rem, 5vw, 3.25rem); font-weight: 800; letter-spacing: -.04em; line-height: 1.1; }
