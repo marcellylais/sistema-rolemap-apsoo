@@ -8,10 +8,13 @@ export default function SavedPlaces() {
 
   return (
     <>
-      <div className="page-intro">
-        <h1>Lugares salvos</h1>
-        <p>Reencontre os lugares que você quer visitar.</p>
-      </div>
+      <header className="page-intro itinerary-heading">
+        <div>
+          <h1>Lugares salvos</h1>
+          <p>Reencontre os lugares que você quer visitar.</p>
+        </div>
+        <Link className="button button-primary itinerary-link" to="/roteiros/novo">Criar roteiro</Link>
+      </header>
       <section aria-label="Seus lugares salvos">
         {saved.loading && <p className="message-panel" role="status">Carregando salvos…</p>}
         {saved.error && saved.error.status !== 401 && (

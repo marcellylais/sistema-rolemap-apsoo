@@ -153,3 +153,31 @@ a { color: var(--brand); }
 .favorite-login { display: inline-flex; align-items: center; text-decoration: none; }
 .saved-empty { display: grid; justify-items: start; gap: .625rem; }
 .saved-notice { margin-bottom: .75rem; }
+
+.itinerary-heading { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 1rem; }
+.itinerary-heading h1 + p { margin-top: .625rem; }
+.itinerary-link { display: inline-flex; align-items: center; justify-content: center; text-decoration: none; }
+.itinerary-list, .itinerary-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
+.itinerary-list { margin: 0; padding: 0; list-style: none; }
+.itinerary-card { display: grid; height: 100%; gap: .375rem; color: var(--ink); text-decoration: none; overflow-wrap: anywhere; }
+.itinerary-card:hover { border-color: var(--brand); }
+.itinerary-form, .itinerary-panel { display: grid; gap: .875rem; align-content: start; }
+.itinerary-panel > .button { justify-self: start; }
+.itinerary-field { display: grid; gap: .375rem; font-weight: 650; }
+.itinerary-field :is(input, textarea, select) { min-width: 0; min-height: 2.75rem; padding: .5rem .75rem; border: 1px solid #84998d; border-radius: 8px; color: var(--ink); background: var(--surface); font: inherit; font-weight: 400; }
+.itinerary-field textarea { resize: vertical; }
+.itinerary-picker { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .5rem; }
+.itinerary-stops { display: grid; gap: .5rem; margin: 0; padding-inline-start: 1.5rem; }
+.itinerary-stop, .itinerary-actions { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; justify-content: space-between; }
+.itinerary-stop { padding: .5rem .625rem; border: 1px solid var(--border); border-radius: 8px; overflow-wrap: anywhere; }
+.itinerary-stop-title { font-weight: 650; }
+.itinerary-actions { justify-content: end; }
+.itinerary-overview, .itinerary-delete { margin-top: 1rem; }
+.itinerary-description { white-space: pre-wrap; overflow-wrap: anywhere; }
+.itinerary-delete { display: grid; justify-items: end; gap: .625rem; }
+.itinerary-danger { color: #862f2a; border-color: #a6615c; }
+.itinerary-danger:hover { background: #fff0ee; }
+
+@media (max-width: 48rem) {
+  .itinerary-list, .itinerary-grid { grid-template-columns: minmax(0, 1fr); }
+}
