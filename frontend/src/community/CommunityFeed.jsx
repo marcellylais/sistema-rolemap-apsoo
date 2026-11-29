@@ -1,5 +1,6 @@
 import { Link } from 'react-router'
 import PlaceRating from '../places/PlaceRating.jsx'
+import PlaceTags from '../places/PlaceTags.jsx'
 import ReviewComment from '../places/ReviewComment.jsx'
 
 const dateFormat = new Intl.DateTimeFormat('pt-BR', { dateStyle: 'medium', timeStyle: 'short' })
@@ -34,7 +35,7 @@ function PostCard({ post, canDelete, confirming, busy, onAskDelete, onCancel, on
   )
 }
 
-function ReviewCard({ review, user }) {
+function ReviewCard({ review, user, tags }) {
   return (
     <article className="message-panel feed-card">
       <header className="review-header">
@@ -45,12 +46,13 @@ function ReviewCard({ review, user }) {
         <PlaceRating value={review.rating} />
       </header>
       <ReviewComment review={review} />
+      <PlaceTags tags={tags} />
       <Link to={`/lugares/${encodeURIComponent(review.placeId)}`}>Ver lugar</Link>
     </article>
   )
 }
 
-export default function CommunityFeed({ items, user, confirmId, busy, onAskDelete, onCancel, onDelete }) {
+export default function CommunityFeed({ items, tagsByPlace, user, confirmId, busy, onAskDelete, onCancel, onDelete }) {
   return (
     <ul className="review-list">
       {items.map((item) => (
@@ -65,7 +67,7 @@ export default function CommunityFeed({ items, user, confirmId, busy, onAskDelet
               onCancel={onCancel}
               onDelete={() => onDelete(item.id)}
             />
-          ) : <ReviewCard review={item} user={user} />}
+          ) : <ReviewCard review={item} user={user} tags={tagsByPlace.get(item.placeId)} />}
         </li>
       ))}
     </ul>
