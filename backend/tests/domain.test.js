@@ -60,6 +60,16 @@ test('roteiro mantém ordem, remove lugares e impede duplicatas', () => {
   assert.equal(itinerary.removePlace('ausente'), false);
 });
 
+test('roteiro inclui placeIds ao ser convertido para JSON', () => {
+  const itinerary = new Itinerary({ id: 'i1', title: 'Passeio', description: 'Passeio pelo centro', ownerId: 'u1', placeIds: ['p2', 'p1'] });
+  assert.deepEqual(JSON.parse(JSON.stringify(itinerary)), { id: 'i1', title: 'Passeio', description: 'Passeio pelo centro', ownerId: 'u1', placeIds: ['p2', 'p1'] });
+});
+
+test('roteiro sem paradas retorna placeIds vazio no JSON', () => {
+  const itinerary = new Itinerary({ id: 'i2', title: 'Passeio vazio', ownerId: 'u1' });
+  assert.deepEqual(JSON.parse(JSON.stringify(itinerary)).placeIds, []);
+});
+
 test('autor e administrador podem editar informações descritivas', () => {
   const place = makePlace();
   assert.equal(place.canBeEditedBy(makeUser('author')), true);
