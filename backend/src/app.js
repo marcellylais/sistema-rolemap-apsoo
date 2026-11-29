@@ -10,6 +10,8 @@ import { swaggerSpec } from './docs/openapi.js';
 import { resolve } from 'node:path';
 import { createPlacePhotoRouter } from './routes/placePhotoRoutes.js';
 import { ValidationError } from './domain/errors/DomainError.js';
+import { createPostRouter } from './routes/postRoutes.js';
+import { createFeedRouter } from './routes/feedRoutes.js';
 
 const REQUIRED_DEPENDENCIES = [
   'userController',
@@ -17,6 +19,8 @@ const REQUIRED_DEPENDENCIES = [
   'reviewController',
   'itineraryController',
   'favoriteController',
+  'postController',
+  'feedController',
   'authenticateToken',
   'photoController',
   'uploadPlacePhoto',
@@ -46,6 +50,8 @@ export function createApp(dependencies = {}) {
     itineraryController,
     favoriteController,
     photoController,
+    postController,
+    feedController,
     authenticateToken,
     uploadPlacePhoto,
     uploadsDirectory = resolve('uploads'),
@@ -62,6 +68,8 @@ export function createApp(dependencies = {}) {
   app.use('/api/places', createPlacePhotoRouter(photoController, authenticateToken,uploadPlacePhoto));// Rotas responsáveis pelas fotografias dos lugares.
   app.use('/api/reviews', createReviewRouter(reviewController, authenticateToken));
   app.use('/api/itineraries', createItineraryRouter(itineraryController, authenticateToken));
+  app.use('/api/posts', createPostRouter(postController, authenticateToken));
+  app.use('/api/feed', createFeedRouter(feedController));
   app.use('/api/favorites', createFavoriteRouter(favoriteController, authenticateToken));
 
   // Recebe erros enviados pelo middleware de upload.
