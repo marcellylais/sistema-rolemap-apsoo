@@ -12,6 +12,7 @@ const CONTROLLER_METHODS = {
     'create',
     'findById',
     'findAll',
+    'findMapMarkers',
     'findByCategory',
     'search',
     'update',
@@ -327,7 +328,7 @@ test('disponibiliza Swagger UI e documenta todas as famílias de rotas', async (
       ),
   );
 
-  assert.equal(methods.length, 32);
+  assert.equal(methods.length, 33);
 
   for (const prefix of [
     '/api/users',

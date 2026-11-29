@@ -62,6 +62,59 @@ test('delegates busca por id, listagem e categoria ao repositório', () => {
   } finally { database.close(); }
 });
 
+test('retorna os marcadores geográficos pelo repositório', () => {
+  const { database, service } = setup();
+
+  try {
+    service.create(placeData(), authenticatedUser('u1'));
+
+    service.create(
+      placeData({
+        title: 'Museu',
+        category: 'cultura',
+        latitude: -20.5,
+        longitude: -54.6,
+      }),
+      authenticatedUser('u2'),
+    );
+
+    const markers = service.findMapMarkers();
+
+    assert.equal(markers.length, 2);
+
+    const park = markers.find(({ title }) => title === 'Parque');
+    const museum = markers.find(({ title }) => title === 'Museu');
+
+    assert.deepEqual(
+      {
+        title: park.title,
+        latitude: park.latitude,
+        longitude: park.longitude,
+      },
+      {
+        title: 'Parque',
+        latitude: -23.5,
+        longitude: -46.6,
+      },
+    );
+
+    assert.deepEqual(
+      {
+        title: museum.title,
+        latitude: museum.latitude,
+        longitude: museum.longitude,
+      },
+      {
+        title: 'Museu',
+        latitude: -20.5,
+        longitude: -54.6,
+      },
+    );
+  } finally {
+    database.close();
+  }
+});
+
 test('autor consegue atualizar somente os campos descritivos', () => {
   const { database, service } = setup();
   try {

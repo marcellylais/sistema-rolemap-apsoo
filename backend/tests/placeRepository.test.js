@@ -71,6 +71,50 @@ test('lista lugares e carrega todas as avaliações em lote', () => {
   } finally { database.close(); }
 });
 
+test('busca marcadores do mapa sem carregar avaliações ou etiquetas', () => {
+  const { database, repository } = setup();
+
+  try {
+    repository.create(makePlace('p1', {
+      tags: ['natureza', 'lazer'],
+    }));
+
+    repository.create(makePlace('p2', {
+      title: 'Museu',
+      category: 'cultura',
+      latitude: -20.5,
+      longitude: -54.6,
+    }));
+
+    database.prepare(`
+      INSERT INTO reviews (id, rating, user_id, place_id)
+      VALUES (?, ?, ?, ?)
+    `).run('r1', 5, 'reviewer', 'p1');
+
+    const markers = repository.findMapMarkers();
+
+    assert.deepEqual(markers, [
+      {
+        id: 'p1',
+        title: 'Parque',
+        latitude: -23.5,
+        longitude: -46.6,
+      },
+      {
+        id: 'p2',
+        title: 'Museu',
+        latitude: -20.5,
+        longitude: -54.6,
+      },
+    ]);
+
+    assert.equal(Object.hasOwn(markers[0], 'reviews'), false);
+    assert.equal(Object.hasOwn(markers[0], 'tags'), false);
+  } finally {
+    database.close();
+  }
+});
+
 test('filtra lugares por categoria', () => {
   const { database, repository } = setup();
   try {

@@ -295,6 +295,59 @@ const paths = {
       },
     },
   },
+
+  '/api/places/map': {
+    get: {
+      tags: ['Places'],
+      summary: 'Lista os marcadores geográficos do mapa',
+      description: 'Retorna somente os identificadores, títulos e coordenadas geográficas dos lugares cadastrados. A consulta não carrega avaliações nem etiquetas, reduzindo o volume de dados transferidos. Endpoint público, sem necessidade de autenticação.',
+      responses: {
+        '200': success(
+          'Lista de marcadores geográficos.',
+          {
+            type: 'array',
+            items: {
+              type: 'object',
+              required: ['id', 'title', 'latitude', 'longitude'],
+              properties: {
+                id: {
+                  type: 'string',
+                  example: 'place-1',
+                },
+                title: {
+                  type: 'string',
+                  example: 'Parque Ibirapuera',
+                },
+                latitude: {
+                  type: 'number',
+                  minimum: -90,
+                  maximum: 90,
+                  example: -23.5874,
+                },
+                longitude: {
+                  type: 'number',
+                  minimum: -180,
+                  maximum: 180,
+                  example: -46.6576,
+                },
+              },
+            },
+          },
+          [
+            {
+              id: 'place-1',
+              title: 'Parque Ibirapuera',
+              latitude: -23.5874,
+              longitude: -46.6576,
+            },
+          ],
+        ),
+        '500': error('Erro interno.'),
+      },
+    },
+  },
+
+
   '/api/places/category/{category}': {
     get: {
       tags: ['Places'], summary: 'Lista lugares por categoria', parameters: [pathParam('category', 'parque')],
