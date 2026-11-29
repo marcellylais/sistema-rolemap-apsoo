@@ -138,8 +138,8 @@ No Swagger é possível cadastrar usuários, realizar login, autorizar requisiç
 
 Para utilizar rotas protegidas:
 
-1. Cadastre um usuário em `POST /api/users`.
-2. Faça login na rota de autenticação.
+1. Cadastre um usuário em `POST /api/users/register`.
+2. Faça login em `POST /api/users/login`.
 3. Copie o token retornado.
 4. Clique em **Authorize** no topo do Swagger.
 5. Informe o token solicitado.
