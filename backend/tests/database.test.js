@@ -16,14 +16,18 @@ function setup() {
 
 test('cria schema idempotentemente e habilita foreign keys em cada conexão', () => {
   const first = openDatabase({ databasePath: ':memory:' });
+
   try {
-    assert.equal(first.pragma('foreign_keys', { simple: true }), 1);
+    assert.equal(
+      first.pragma('foreign_keys', { simple: true }),
+      1,
+    );
+
     assert.equal(initializeSchema(first), first);
-      assert.deepEqual(
+
+    assert.deepEqual(
       first
-        .prepare(
-          "SELECT name FROM sqlite_master WHERE type = 'table' ORDER BY name",
-        )
+        .prepare("SELECT name FROM sqlite_master WHERE type = 'table' ORDER BY name")
         .all()
         .map(({ name }) => name),
       [
@@ -41,10 +45,17 @@ test('cria schema idempotentemente e habilita foreign keys em cada conexão', ()
         'users',
       ],
     );
+  } finally {
+    first.close();
+  }
 
   const second = openDatabase({ databasePath: ':memory:' });
+
   try {
-    assert.equal(second.pragma('foreign_keys', { simple: true }), 1);
+    assert.equal(
+      second.pragma('foreign_keys', { simple: true }),
+      1,
+    );
   } finally {
     second.close();
   }
