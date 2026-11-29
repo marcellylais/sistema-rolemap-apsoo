@@ -29,4 +29,15 @@ export class Itinerary {
   }
 
   get placeIds() { return [...this.#placeIds]; }
+
+  // Define os dados enviados pela API quando o roteiro é convertido em JSON.
+  toJSON() {
+    return {
+      id: this.id,
+      title: this.title,
+      description: this.description,
+      ownerId: this.ownerId,
+      placeIds: this.placeIds,
+    }}
+
 }
