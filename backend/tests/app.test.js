@@ -606,7 +606,7 @@ test(
       swaggerSpec.paths[
         '/api/places/search'
       ].get.parameters.length,
-      6,
+      7,
     );
 
     assert.equal(

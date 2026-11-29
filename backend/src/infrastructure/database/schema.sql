@@ -110,3 +110,17 @@ CREATE TABLE IF NOT EXISTS posts (
 
 CREATE INDEX IF NOT EXISTS posts_created_at
   ON posts(created_at DESC, id DESC);
+
+  CREATE TABLE IF NOT EXISTS tags (
+  id TEXT PRIMARY KEY NOT NULL,
+  name TEXT NOT NULL COLLATE NOCASE UNIQUE
+);
+
+CREATE TABLE IF NOT EXISTS place_tags (
+  place_id TEXT NOT NULL REFERENCES places(id) ON DELETE CASCADE,
+  tag_id TEXT NOT NULL REFERENCES tags(id) ON DELETE CASCADE,
+  PRIMARY KEY (place_id, tag_id)
+);
+
+CREATE INDEX IF NOT EXISTS place_tags_tag_id
+  ON place_tags(tag_id);

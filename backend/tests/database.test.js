@@ -1,3 +1,4 @@
+
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { openDatabase, initializeSchema } from '../src/infrastructure/database/connection.js';
@@ -18,16 +19,35 @@ test('cria schema idempotentemente e habilita foreign keys em cada conexão', ()
   try {
     assert.equal(first.pragma('foreign_keys', { simple: true }), 1);
     assert.equal(initializeSchema(first), first);
-    assert.deepEqual(first.prepare("SELECT name FROM sqlite_master WHERE type = 'table' ORDER BY name").all().map(({ name }) => name),      [
-        'favorites', 'itineraries', 'itinerary_places', 'place_photos', 'places', 'posts',
-        'review_content_moderation', 'review_reports', 'reviews', 'users',
+      assert.deepEqual(
+      first
+        .prepare(
+          "SELECT name FROM sqlite_master WHERE type = 'table' ORDER BY name",
+        )
+        .all()
+        .map(({ name }) => name),
+      [
+        'favorites',
+        'itineraries',
+        'itinerary_places',
+        'place_photos',
+        'place_tags',
+        'places',
+        'posts',
+        'review_content_moderation',
+        'review_reports',
+        'reviews',
+        'tags',
+        'users',
       ],
     );
-  } finally { first.close(); }
 
   const second = openDatabase({ databasePath: ':memory:' });
-  try { assert.equal(second.pragma('foreign_keys', { simple: true }), 1); }
-  finally { second.close(); }
+  try {
+    assert.equal(second.pragma('foreign_keys', { simple: true }), 1);
+  } finally {
+    second.close();
+  }
 });
 
 test('banco rejeita e-mails duplicados e e-mails não normalizados', () => {
@@ -36,7 +56,9 @@ test('banco rejeita e-mails duplicados e e-mails não normalizados', () => {
     const insert = database.prepare('INSERT INTO users (id, name, email, password_hash) VALUES (?, ?, ?, ?)');
     assert.throws(() => insert.run('u2', 'Outra', 'ana@example.com', 'hash'), /UNIQUE constraint failed/);
     assert.throws(() => insert.run('u2', 'Outra', 'ANA@example.com', 'hash'), /CHECK constraint failed/);
-  } finally { database.close(); }
+  } finally {
+    database.close();
+  }
 });
 
 test('banco valida coordenadas e notas de avaliação', () => {
@@ -48,7 +70,9 @@ test('banco valida coordenadas e notas de avaliação', () => {
     const addReview = database.prepare('INSERT INTO reviews (id, rating, user_id, place_id) VALUES (?, ?, ?, ?)');
     assert.throws(() => addReview.run('r0', 0, 'u1', 'p1'), /CHECK constraint failed/);
     assert.throws(() => addReview.run('r6', 6, 'u1', 'p1'), /CHECK constraint failed/);
-  } finally { database.close(); }
+  } finally {
+    database.close();
+  }
 });
 
 test('banco garante avaliação única por usuário e lugar', () => {
@@ -57,7 +81,9 @@ test('banco garante avaliação única por usuário e lugar', () => {
     const addReview = database.prepare('INSERT INTO reviews (id, rating, user_id, place_id) VALUES (?, ?, ?, ?)');
     addReview.run('r1', 4, 'u1', 'p1');
     assert.throws(() => addReview.run('r2', 5, 'u1', 'p1'), /UNIQUE constraint failed/);
-  } finally { database.close(); }
+  } finally {
+    database.close();
+  }
 });
 
 test('banco garante unicidade de lugar e posição no roteiro, além de favoritos', () => {
@@ -70,7 +96,9 @@ test('banco garante unicidade de lugar e posição no roteiro, além de favorito
     assert.throws(() => addPlace.run('i1', 'p2', 0), /UNIQUE constraint failed/);
     database.prepare('INSERT INTO favorites (user_id, place_id) VALUES (?, ?)').run('u1', 'p1');
     assert.throws(() => database.prepare('INSERT INTO favorites (user_id, place_id) VALUES (?, ?)').run('u1', 'p1'), /UNIQUE constraint failed/);
-  } finally { database.close(); }
+  } finally {
+    database.close();
+  }
 });
 
 test('banco rejeita referências estrangeiras inexistentes', () => {
@@ -78,5 +106,7 @@ test('banco rejeita referências estrangeiras inexistentes', () => {
   try {
     assert.throws(() => database.prepare('INSERT INTO places (id, title, category, latitude, longitude, author_id) VALUES (?, ?, ?, ?, ?, ?)')
       .run('p1', 'x', 'x', 0, 0, 'missing'), /FOREIGN KEY constraint failed/);
-  } finally { database.close(); }
+  } finally {
+    database.close();
+  }
 });

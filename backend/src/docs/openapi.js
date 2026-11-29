@@ -1,3 +1,4 @@
+
 import swaggerJsdoc from 'swagger-jsdoc';
 
 const ref = (name) => ({ $ref: `#/components/schemas/${name}` });
@@ -56,6 +57,12 @@ const schemas = {
       title: { type: 'string', example: 'Parque Ibirapuera' },
       description: { type: 'string', example: 'Parque urbano em São Paulo.' },
       category: { type: 'string', example: 'parque' },
+      tags: {
+        type: 'array',
+        items: { type: 'string' },
+        description: 'Etiquetas descritivas associadas ao lugar.',
+        example: ['ao ar livre', 'lazer', 'família', 'turismo'],
+      },
       latitude: { type: 'number', minimum: -90, maximum: 90, example: -23.5874 },
       longitude: { type: 'number', minimum: -180, maximum: 180, example: -46.6576 },
       authorId: { type: 'string', example: 'user-1' },
@@ -181,13 +188,20 @@ const schemas = {
     },
   },
   PlaceCreateRequest: {
-    type: 'object', required: ['title', 'description', 'category', 'latitude', 'longitude'],
+    type: 'object',
+    required: ['title', 'description', 'category', 'latitude', 'longitude'],
     properties: {
       title: { type: 'string', example: 'Parque Ibirapuera' },
       description: { type: 'string', example: 'Parque urbano em São Paulo.' },
       category: { type: 'string', example: 'parque' },
       latitude: { type: 'number', minimum: -90, maximum: 90, example: -23.5874 },
       longitude: { type: 'number', minimum: -180, maximum: 180, example: -46.6576 },
+      tags: {
+        type: 'array',
+        items: { type: 'string', minLength: 1 },
+        description: 'Etiquetas opcionais para descrever o lugar.',
+        example: ['ao ar livre', 'lazer', 'família'],
+      },
     },
   },
   PlaceUpdateRequest: {
@@ -196,6 +210,12 @@ const schemas = {
       title: { type: 'string', example: 'Parque Ibirapuera' },
       description: { type: 'string', example: 'Área verde na cidade.' },
       category: { type: 'string', example: 'parque' },
+      tags: {
+        type: 'array',
+        items: { type: 'string', minLength: 1 },
+        description: 'Novas etiquetas do lugar. Envie um array vazio para remover todas as etiquetas.',
+        example: ['natureza', 'passeio'],
+      },
     },
   },
   ReviewUpsertRequest: {
@@ -278,10 +298,16 @@ const paths = {
   },
   '/api/places': {
     post: {
-      ...protectedOperation, tags: ['Places'], summary: 'Cadastra lugar para o usuário autenticado',
+      ...protectedOperation,
+      tags: ['Places'],
+      summary: 'Cadastra lugar para o usuário autenticado',
       requestBody: body('PlaceCreateRequest', {
-        title: 'Parque Ibirapuera', description: 'Parque urbano em São Paulo.', category: 'parque',
-        latitude: -23.5874, longitude: -46.6576,
+        title: 'Parque Ibirapuera',
+        description: 'Parque urbano em São Paulo.',
+        category: 'parque',
+        latitude: -23.5874,
+        longitude: -46.6576,
+        tags: ['ao ar livre', 'lazer', 'família'],
       }),
       responses: { '201': success('Lugar criado.', ref('Place')), ...writeErrors },
     },
@@ -304,11 +330,25 @@ const paths = {
   },
   '/api/places/search': {
     get: {
-      tags: ['Places'], summary: 'Busca lugares do catálogo por nome, categoria e proximidade',
-      description: 'Nome e categoria podem ser combinados. Para proximidade, informe radiusKm e exatamente uma origem: latitude+longitude ou address. address é geocodificado no backend pela Google Geocoding API; os resultados permanecem limitados ao catálogo local do Rolemap. O raio deve ser positivo e não possui limite máximo definido pelo produto.',
+      tags: ['Places'],
+      summary: 'Busca lugares do catálogo por nome, categoria, etiquetas e proximidade',
+      description: 'Nome, categoria e etiquetas podem ser combinados. A busca por etiquetas retorna lugares que possuam pelo menos uma das etiquetas informadas. Para proximidade, informe radiusKm e exatamente uma origem: latitude+longitude ou address. address é geocodificado no backend pela Google Geocoding API; os resultados permanecem limitados ao catálogo local do Rolemap. O raio deve ser positivo e não possui limite máximo definido pelo produto.',
       parameters: [
         queryParam('name', { type: 'string', minLength: 1 }, 'Busca parcial no título do lugar.', 'Parque'),
         queryParam('category', { type: 'string', minLength: 1 }, 'Filtra pela categoria existente.', 'natureza'),
+        {
+          in: 'query',
+          name: 'tags',
+          required: false,
+          schema: {
+            type: 'array',
+            items: { type: 'string' },
+          },
+          style: 'form',
+          explode: true,
+          description: 'Filtra lugares por uma ou mais etiquetas. Também aceita valores separados por vírgula.',
+          example: ['natureza', 'lazer'],
+        },
         queryParam('latitude', { type: 'number', minimum: -90, maximum: 90 }, 'Origem para proximidade; exige longitude e radiusKm.', -23.55),
         queryParam('longitude', { type: 'number', minimum: -180, maximum: 180 }, 'Origem para proximidade; exige latitude e radiusKm.', -46.63),
         queryParam('radiusKm', { type: 'number', exclusiveMinimum: 0 }, 'Raio em quilômetros; exige coordenadas ou address.', 5),
@@ -316,7 +356,7 @@ const paths = {
       ],
       responses: {
         '200': success('Lugares locais filtrados; buscas por proximidade são ordenadas pela distância crescente.', { type: 'array', items: ref('Place') }),
-        '400': error('Filtros, origem, coordenadas ou raio inválidos; endereço sem resultado de geocodificação.'),
+        '400': error('Filtros, etiquetas, origem, coordenadas ou raio inválidos; endereço sem resultado de geocodificação.'),
         '500': error('Erro interno ou falha da Google Geocoding API.'),
       },
     },
@@ -330,10 +370,17 @@ const paths = {
       },
     },
     put: {
-      ...protectedOperation, tags: ['Places'], summary: 'Atualiza título, descrição ou categoria do lugar',
-      description: 'Coordenadas e autoria são preservadas. A autorização é verificada pelo serviço.',
+      ...protectedOperation,
+      tags: ['Places'],
+      summary: 'Atualiza título, descrição, categoria ou etiquetas do lugar',
+      description: 'Coordenadas e autoria são preservadas. A autorização é verificada pelo serviço. Se tags for omitido, as etiquetas atuais são mantidas; envie um array vazio para removê-las.',
       parameters: [pathParam('id', 'place-1')],
-      requestBody: body('PlaceUpdateRequest', { title: 'Parque Ibirapuera', description: 'Área verde na cidade.', category: 'parque' }),
+      requestBody: body('PlaceUpdateRequest', {
+        title: 'Parque Ibirapuera',
+        description: 'Área verde na cidade.',
+        category: 'parque',
+        tags: ['natureza', 'passeio'],
+      }),
       responses: {
         '200': success('Resultado da atualização.', { type: 'boolean', example: true }),
         ...writeErrors, '404': error('Lugar não encontrado.'),
@@ -632,7 +679,7 @@ const paths = {
       },
     },
   },
-    '/api/posts': {
+  '/api/posts': {
     get: {
       tags: ['Posts'],
       summary: 'Lista as postagens mais recentes',
@@ -680,8 +727,7 @@ const paths = {
       },
     },
   },
-
-    '/api/feed': {
+  '/api/feed': {
     get: {
       tags: ['Feed'],
       summary: 'Lista as postagens e avaliações públicas mais recentes',
@@ -734,4 +780,3 @@ export const swaggerSpec = swaggerJsdoc({
   },
   apis: [],
 });
-

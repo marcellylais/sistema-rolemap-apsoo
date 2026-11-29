@@ -61,7 +61,9 @@ export function createApplication({
   env = process.env,
   databaseOpener = openDatabase,
   passwordHasher = bcrypt,
-  geocodingClientFactory = (options) => new GoogleGeocodingClient(options),
+  geocodingClientFactory = (options) => (
+    new GoogleGeocodingClient(options)
+  ),
   appFactory = createApp,
   uploadsDirectory = DEFAULT_UPLOADS_DIRECTORY,
 } = {}) {
@@ -151,14 +153,20 @@ export function createApplication({
       users: new UserController(services.users),
       places: new PlaceController(services.places),
       reviews: new ReviewController(services.reviews),
-      itineraries: new ItineraryController(services.itineraries),
-      favorites: new FavoriteController(services.favorites),
+      itineraries: new ItineraryController(
+        services.itineraries,
+      ),
+      favorites: new FavoriteController(
+        services.favorites,
+      ),
       photos: new PlacePhotoController(services.photos),
       posts: new PostController(services.posts),
       feeds: new FeedController(services.feeds),
     };
 
-    const authenticateToken = createAuthenticateToken(tokenService);
+    const authenticateToken = createAuthenticateToken(
+      tokenService,
+    );
 
     const uploadPlacePhoto = createPlacePhotoUpload({
       directory: photoStorage.directory,
@@ -255,26 +263,36 @@ export async function startServer({
   try {
     server = httpServerFactory(application.app);
 
-    await new Promise((resolveListening, rejectListening) => {
-      const onListening = () => {
-        server.removeListener('error', onStartupError);
-        resolveListening();
-      };
+    await new Promise(
+      (resolveListening, rejectListening) => {
+        const onListening = () => {
+          server.removeListener(
+            'error',
+            onStartupError,
+          );
 
-      const onStartupError = (error) => {
-        server.removeListener('listening', onListening);
-        rejectListening(error);
-      };
+          resolveListening();
+        };
 
-      server.once('listening', onListening);
-      server.once('error', onStartupError);
+        const onStartupError = (error) => {
+          server.removeListener(
+            'listening',
+            onListening,
+          );
 
-      try {
-        server.listen(port);
-      } catch (error) {
-        onStartupError(error);
-      }
-    });
+          rejectListening(error);
+        };
+
+        server.once('listening', onListening);
+        server.once('error', onStartupError);
+
+        try {
+          server.listen(port);
+        } catch (error) {
+          onStartupError(error);
+        }
+      },
+    );
   } catch (error) {
     closeQuietly({
       close: closeDatabase,
@@ -286,8 +304,15 @@ export async function startServer({
   let shutdownPromise;
 
   const removeSignalListeners = () => {
-    processObject.removeListener('SIGINT', onSigint);
-    processObject.removeListener('SIGTERM', onSigterm);
+    processObject.removeListener(
+      'SIGINT',
+      onSigint,
+    );
+
+    processObject.removeListener(
+      'SIGTERM',
+      onSigterm,
+    );
   };
 
   const shutdown = (signal = 'shutdown') => {
@@ -295,31 +320,33 @@ export async function startServer({
 
     removeSignalListeners();
 
-    shutdownPromise = new Promise((resolveShutdown) => {
-      server.close((error) => {
-        try {
-          closeDatabase();
-        } catch (closeError) {
-          logger.error?.(
-            'Failed to close the SQLite connection during shutdown.',
-            closeError,
-          );
+    shutdownPromise = new Promise(
+      (resolveShutdown) => {
+        server.close((error) => {
+          try {
+            closeDatabase();
+          } catch (closeError) {
+            logger.error?.(
+              'Failed to close the SQLite connection during shutdown.',
+              closeError,
+            );
 
-          processObject.exitCode = 1;
-        }
+            processObject.exitCode = 1;
+          }
 
-        if (error) {
-          logger.error?.(
-            `Failed to close the HTTP server after ${signal}.`,
-            error,
-          );
+          if (error) {
+            logger.error?.(
+              `Failed to close the HTTP server after ${signal}.`,
+              error,
+            );
 
-          processObject.exitCode = 1;
-        }
+            processObject.exitCode = 1;
+          }
 
-        resolveShutdown();
-      });
-    });
+          resolveShutdown();
+        });
+      },
+    );
 
     return shutdownPromise;
   };
