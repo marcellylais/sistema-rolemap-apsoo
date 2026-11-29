@@ -231,8 +231,8 @@ a { color: var(--brand); }
 .photo-card figcaption { margin-top: .5rem; overflow-wrap: anywhere; }
 .confirmation-actions { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: .5rem; }
 
-.community-feed { max-width: 46rem; }
 .community-feed, .feed-activity, .feed-composer, .feed-card, .feed-entry, .community-tag-filters { display: grid; gap: .875rem; }
+.community-feed { grid-template-columns: minmax(0, 1fr); }
 .feed-card { overflow-wrap: anywhere; }
 .feed-card time { font-size: .875rem; }
 .feed-card > a, .feed-card > button, .feed-composer > button, .feed-entry > a, .community-tag-filters > button { justify-self: start; }
