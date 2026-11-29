@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { Link, useLocation, useSearchParams } from 'react-router'
 import { useAuth } from '../auth/auth-context.js'
 import TagOptions from '../places/TagOptions.jsx'
-import { normalizePlaceTags, tagKey } from '../places/place-tags.js'
+import { normalizePlaceTags, suggestedPlaceTags, tagKey } from '../places/place-tags.js'
 import { useApiResource } from '../useApiResource.js'
 import CommunityFeed from './CommunityFeed.jsx'
 import CommunityPostForm from './CommunityPostForm.jsx'
@@ -15,11 +15,11 @@ export default function CommunityPage() {
   const selectedTags = normalizePlaceTags(searchParams.getAll('tag'))
   const selectedKeys = new Set(selectedTags.map(tagKey))
   const items = feed.data ?? []
-  const hasReviews = items.some((item) => item.type === 'review')
-  const catalog = useApiResource(hasReviews || selectedKeys.size ? '/places' : null)
+  const catalog = useApiResource('/places')
   const tagsByPlace = new Map((catalog.data ?? []).map((place) => [place.id, place.tags ?? []]))
   const availableTags = normalizePlaceTags([
-    ...items.flatMap((item) => item.type === 'review' ? tagsByPlace.get(item.placeId) ?? [] : []),
+    ...suggestedPlaceTags,
+    ...Array.from(tagsByPlace.values()).flat(),
     ...selectedTags,
   ]).sort((first, second) => first.localeCompare(second, 'pt-BR'))
   const visibleItems = selectedKeys.size
@@ -105,18 +105,16 @@ export default function CommunityPage() {
         )}
         <section className="feed-activity" aria-labelledby="community-activity">
           <h2 id="community-activity">Atividade recente</h2>
-          {availableTags.length > 0 && (
-            <section className="message-panel community-tag-filters" aria-labelledby="community-tags">
-              <h3 id="community-tags">Filtrar por tags do lugar</h3>
-              <TagOptions tags={availableTags} isSelected={(tag) => selectedKeys.has(tagKey(tag))} onToggle={toggleTag} />
-              {selectedKeys.size > 0 && (
-                <>
-                  <p className="muted">Mostrando avaliações recentes com pelo menos uma das tags selecionadas.</p>
-                  <button type="button" className="text-button" onClick={() => updateTags([])}>Limpar filtros</button>
-                </>
-              )}
-            </section>
-          )}
+          <section className="message-panel community-tag-filters" aria-labelledby="community-tags">
+            <h3 id="community-tags">Filtrar por tags do lugar</h3>
+            <TagOptions tags={availableTags} isSelected={(tag) => selectedKeys.has(tagKey(tag))} onToggle={toggleTag} />
+            {selectedKeys.size > 0 && (
+              <>
+                <p className="muted">Mostrando avaliações recentes com pelo menos uma das tags selecionadas.</p>
+                <button type="button" className="text-button" onClick={() => updateTags([])}>Limpar filtros</button>
+              </>
+            )}
+          </section>
           {catalog.error && (
             <div className="message-panel">
               <p role="alert">Não foi possível carregar as tags dos lugares.</p>
@@ -138,7 +136,9 @@ export default function CommunityPage() {
           {feed.data && !feed.loading && !feed.error && visibleItems.length === 0 && (
             selectedKeys.size === 0
               ? <p className="message-panel muted">Ainda não há postagens ou avaliações.</p>
-              : catalog.data && <p className="message-panel muted" role="status">Nenhuma avaliação recente tem as tags selecionadas.</p>
+              : (items.length === 0 || catalog.data) && (
+                <p className="message-panel muted" role="status">Nenhuma avaliação recente corresponde às tags selecionadas.</p>
+              )
           )}
           {visibleItems.length > 0 && (
             <CommunityFeed
