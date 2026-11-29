@@ -235,4 +235,5 @@ a { color: var(--brand); }
 .community-feed, .feed-activity, .feed-composer, .feed-card, .feed-entry, .community-tag-filters { display: grid; gap: .875rem; }
 .feed-card { overflow-wrap: anywhere; }
 .feed-card time { font-size: .875rem; }
-.feed-card > a, .feed-card > button, .feed-composer > button, .feed-entry > :is(a, button), .community-tag-filters > button { justify-self: start; }
+.feed-card > a, .feed-card > button, .feed-composer > button, .feed-entry > a, .community-tag-filters > button { justify-self: start; }
+.feed-entry > button { justify-self: end; }
