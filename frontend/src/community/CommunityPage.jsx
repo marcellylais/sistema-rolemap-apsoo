@@ -95,7 +95,7 @@ export default function CommunityPage() {
             onPublish={(content) => change('/posts', { method: 'POST', json: { content } })}
           />
         ) : (
-          <div className="feed-sign-in">
+          <div className="feed-entry">
             {expired && <p className="notice form-error" role="status">Sua sessão expirou. Entre novamente para publicar.</p>}
             <Link className="button place-button-link" to="/entrar" state={{ returnTo: pathname + search }}>Entrar para publicar</Link>
           </div>
