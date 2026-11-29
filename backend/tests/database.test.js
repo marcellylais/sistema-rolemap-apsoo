@@ -19,14 +19,18 @@ test('cria schema idempotentemente e habilita foreign keys em cada conexão', ()
   try {
     assert.equal(first.pragma('foreign_keys', { simple: true }), 1);
     assert.equal(initializeSchema(first), first);
-    assert.deepEqual(
-      first.prepare("SELECT name FROM sqlite_master WHERE type = 'table' ORDER BY name")
+      assert.deepEqual(
+      first
+        .prepare(
+          "SELECT name FROM sqlite_master WHERE type = 'table' ORDER BY name",
+        )
         .all()
         .map(({ name }) => name),
       [
         'favorites',
         'itineraries',
         'itinerary_places',
+        'place_photos',
         'place_tags',
         'places',
         'posts',
@@ -37,9 +41,6 @@ test('cria schema idempotentemente e habilita foreign keys em cada conexão', ()
         'users',
       ],
     );
-  } finally {
-    first.close();
-  }
 
   const second = openDatabase({ databasePath: ':memory:' });
   try {
