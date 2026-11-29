@@ -552,7 +552,7 @@ test(
 
     assert.equal(
       methods.length,
-      35,
+      36,
     );
 
     for (const prefix of [
