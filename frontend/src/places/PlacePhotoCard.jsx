@@ -19,7 +19,7 @@ export default function PlacePhotoCard({ photo, placeTitle, canDelete, confirmin
       {canDelete && (confirming ? (
         <div className="photo-confirmation" role="group" aria-label="Confirmar remoção da foto">
           <p>Remover esta foto da galeria?</p>
-          <div className="photo-actions">
+          <div className="confirmation-actions">
             <button className="button" type="button" onClick={onCancel} disabled={busy}>Cancelar</button>
             <button className="button button-danger" type="button" onClick={onRemove} disabled={busy}>Confirmar remoção</button>
           </div>

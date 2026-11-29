@@ -1,4 +1,5 @@
 import PlaceRating from './PlaceRating.jsx'
+import ReviewComment from './ReviewComment.jsx'
 
 const formatDate = new Intl.DateTimeFormat('pt-BR', { dateStyle: 'medium' })
 
@@ -18,9 +19,7 @@ export default function ReviewList({ reviews, userId }) {
             </div>
             <PlaceRating value={review.rating} />
           </div>
-          {review.commentHidden
-            ? <p className="muted">Comentário oculto pela moderação.</p>
-            : review.comment && <p className="review-comment">{review.comment}</p>}
+          <ReviewComment review={review} />
         </li>
       ))}
     </ul>

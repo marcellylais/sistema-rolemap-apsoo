@@ -4,6 +4,7 @@ import ExplorePlaces from './places/ExplorePlaces.jsx'
 import PlaceDetails from './places/PlaceDetails.jsx'
 import PlaceEditorPage from './places/PlaceEditorPage.jsx'
 import SavedPlaces from './favorites/SavedPlaces.jsx'
+import CommunityPage from './community/CommunityPage.jsx'
 import ItinerariesPage from './itineraries/ItinerariesPage.jsx'
 import ItineraryDetails from './itineraries/ItineraryDetails.jsx'
 import NewItineraryPage from './itineraries/NewItineraryPage.jsx'
@@ -22,6 +23,7 @@ export default function App() {
           <Link className="brand" to="/" aria-label="Rolemap, início">rolemap</Link>
           <nav className="site-nav" aria-label="Principal">
             <NavLink className="nav-link" to="/" end>Explorar</NavLink>
+            <NavLink className="nav-link" to="/comunidade">Comunidade</NavLink>
             <NavLink className="nav-link" to="/salvos">Salvos</NavLink>
             <NavLink className="nav-link" to="/roteiros">Roteiros</NavLink>
             <NavLink className="nav-link" to="/lugares/novo">Novo lugar</NavLink>
@@ -39,6 +41,7 @@ export default function App() {
       <main className="main-content">
         <Routes>
           <Route path="/" element={<ExplorePlaces nearby={nearby} setNearby={setNearby} />} />
+          <Route path="/comunidade" element={<CommunityPage key={session?.user.id} />} />
           <Route path="/lugares/:placeId" element={<PlaceDetails />} />
           <Route path="/entrar" element={<AuthPage key="login" />} />
           <Route path="/cadastro" element={<AuthPage key="register" isRegistering />} />

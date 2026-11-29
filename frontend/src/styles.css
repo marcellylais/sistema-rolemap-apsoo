@@ -229,4 +229,10 @@ a { color: var(--brand); }
 .photo-card img { object-fit: cover; }
 .photo-placeholder { display: grid; place-items: center; padding: .75rem; text-align: center; }
 .photo-card figcaption { margin-top: .5rem; overflow-wrap: anywhere; }
-.photo-actions { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: .5rem; }
+.confirmation-actions { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: .5rem; }
+
+.community-feed { max-width: 46rem; }
+.community-feed, .feed-activity, .feed-composer, .feed-card, .feed-sign-in { display: grid; gap: .875rem; }
+.feed-card { overflow-wrap: anywhere; }
+.feed-card time { font-size: .875rem; }
+.feed-card > a, .feed-card > button, .feed-composer > button, .feed-sign-in > a { justify-self: start; }
