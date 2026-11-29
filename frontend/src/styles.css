@@ -146,8 +146,12 @@ a { color: var(--brand); }
 .rating-option input:focus-visible + span { outline: 2px solid var(--brand); outline-offset: 2px; }
 .rating-option input:disabled + span { opacity: .7; cursor: default; }
 .review-field { display: grid; gap: .375rem; }
-.review-field textarea { width: 100%; padding: .5rem .75rem; border: 1px solid #84998d; border-radius: 8px; color: var(--ink); font: inherit; font-weight: 400; resize: vertical; }
+.review-field :is(textarea, select) { width: 100%; min-width: 0; padding: .5rem .75rem; border: 1px solid #84998d; border-radius: 8px; background: var(--surface); color: var(--ink); font: inherit; font-weight: 400; }
+.review-field textarea { resize: vertical; }
 .review-actions { display: flex; flex-wrap: wrap; justify-content: end; gap: .5rem; }
+
+.moderation-queue, .moderation-decision, .moderation-fields { display: grid; gap: .875rem; }
+.moderation-fields { grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); }
 
 .favorite-control { display: grid; justify-items: start; gap: .375rem; }
 .favorite-control p { font-size: .875rem; }

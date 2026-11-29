@@ -5,6 +5,7 @@ import PlaceDetails from './places/PlaceDetails.jsx'
 import PlaceEditorPage from './places/PlaceEditorPage.jsx'
 import SavedPlaces from './favorites/SavedPlaces.jsx'
 import CommunityPage from './community/CommunityPage.jsx'
+import ModerationPage from './moderation/ModerationPage.jsx'
 import ItinerariesPage from './itineraries/ItinerariesPage.jsx'
 import ItineraryDetails from './itineraries/ItineraryDetails.jsx'
 import NewItineraryPage from './itineraries/NewItineraryPage.jsx'
@@ -27,6 +28,7 @@ export default function App() {
             <NavLink className="nav-link" to="/salvos">Salvos</NavLink>
             <NavLink className="nav-link" to="/roteiros">Roteiros</NavLink>
             <NavLink className="nav-link" to="/lugares/novo">Novo lugar</NavLink>
+            {session?.user.role === 'admin' && <NavLink className="nav-link" to="/moderacao">Moderação</NavLink>}
             {session ? (
               <>
                 <NavLink className="nav-link" to="/conta">Minha conta</NavLink>
@@ -46,6 +48,7 @@ export default function App() {
           <Route path="/entrar" element={<AuthPage key="login" />} />
           <Route path="/cadastro" element={<AuthPage key="register" isRegistering />} />
           <Route element={<RequireSession />}>
+            <Route path="/moderacao" element={<ModerationPage key={session?.user.id} />} />
             <Route path="/lugares/novo" element={<PlaceEditorPage />} />
             <Route path="/lugares/:placeId/editar" element={<PlaceEditorPage />} />
             <Route path="/conta" element={<AccountPage />} />
