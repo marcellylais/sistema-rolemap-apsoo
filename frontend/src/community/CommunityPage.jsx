@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, useLocation, useSearchParams } from 'react-router'
 import { useAuth } from '../auth/auth-context.js'
+import ReviewReporting from '../places/ReviewReporting.jsx'
 import TagOptions from '../places/TagOptions.jsx'
 import { normalizePlaceTags, suggestedPlaceTags, tagKey } from '../places/place-tags.js'
 import { useApiResource } from '../useApiResource.js'
@@ -140,18 +141,21 @@ export default function CommunityPage() {
                 <p className="message-panel muted" role="status">Nenhuma avaliação recente corresponde às tags selecionadas.</p>
               )
           )}
-          {visibleItems.length > 0 && (
-            <CommunityFeed
-              items={visibleItems}
-              tagsByPlace={tagsByPlace}
-              user={session?.user}
-              confirmId={confirmId}
-              busy={busy}
-              onAskDelete={setConfirmId}
-              onCancel={() => setConfirmId(null)}
-              onDelete={(id) => change(`/posts/${encodeURIComponent(id)}`, { method: 'DELETE' })}
-            />
-          )}
+          <ReviewReporting onReported={(hidden) => hidden ? feed.invalidate() : feed.retry()}>
+            {(onReport) => visibleItems.length > 0 && (
+              <CommunityFeed
+                items={visibleItems}
+                tagsByPlace={tagsByPlace}
+                user={session?.user}
+                confirmId={confirmId}
+                busy={busy}
+                onAskDelete={setConfirmId}
+                onCancel={() => setConfirmId(null)}
+                onDelete={(id) => change(`/posts/${encodeURIComponent(id)}`, { method: 'DELETE' })}
+                onReport={onReport}
+              />
+            )}
+          </ReviewReporting>
         </section>
       </div>
     </>

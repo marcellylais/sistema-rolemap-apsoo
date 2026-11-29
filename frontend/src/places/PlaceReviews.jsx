@@ -4,6 +4,7 @@ import { useAuth } from '../auth/auth-context.js'
 import { useApiResource } from '../useApiResource.js'
 import ReviewDialog from './ReviewDialog.jsx'
 import ReviewList from './ReviewList.jsx'
+import ReviewReporting from './ReviewReporting.jsx'
 
 export default function PlaceReviews({ placeId, placeTitle, refreshPlace }) {
   const { session, expired, authenticatedRequest } = useAuth()
@@ -32,6 +33,12 @@ export default function PlaceReviews({ placeId, placeTitle, refreshPlace }) {
     setShowForm(false)
     setConfirmation('Avaliação salva.')
     reviews.retry()
+    refreshPlace()
+  }
+
+  function refreshReviewsAfterReport(hidden) {
+    if (hidden) reviews.invalidate()
+    else reviews.retry()
     refreshPlace()
   }
 
@@ -66,7 +73,9 @@ export default function PlaceReviews({ placeId, placeTitle, refreshPlace }) {
           <button className="button" type="button" onClick={reviews.retry}>Tentar novamente</button>
         </div>
       )}
-      {reviews.data && <ReviewList reviews={reviews.data} userId={userId} />}
+      <ReviewReporting onReported={refreshReviewsAfterReport}>
+        {(onReport) => reviews.data && <ReviewList reviews={reviews.data} userId={userId} onReport={onReport} />}
+      </ReviewReporting>
       {session && showForm && (
         <ReviewDialog
           placeTitle={placeTitle}

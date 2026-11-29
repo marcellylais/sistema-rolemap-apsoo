@@ -128,6 +128,7 @@ a { color: var(--brand); }
 .review-list { display: grid; gap: .625rem; list-style: none; padding: 0; margin: 0; }
 .review-card { display: grid; gap: .625rem; overflow-wrap: anywhere; }
 .review-card time { font-size: .875rem; }
+.review-card > .text-button { justify-self: start; }
 .review-comment { white-space: pre-wrap; }
 .action-confirmation { padding: .625rem .75rem; border-radius: 8px; background: var(--accent); color: var(--brand); }
 
@@ -235,5 +236,6 @@ a { color: var(--brand); }
 .community-feed { grid-template-columns: minmax(0, 1fr); }
 .feed-card { overflow-wrap: anywhere; }
 .feed-card time { font-size: .875rem; }
-.feed-card > a, .feed-card > button, .feed-composer > button, .feed-entry > a, .community-tag-filters > button { justify-self: start; }
+.feed-review-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1rem; }
+.feed-card > button, .feed-composer > button, .feed-entry > a, .community-tag-filters > button { justify-self: start; }
 .feed-entry > button { justify-self: end; }

@@ -35,7 +35,7 @@ function PostCard({ post, canDelete, confirming, busy, onAskDelete, onCancel, on
   )
 }
 
-function ReviewCard({ review, user, tags }) {
+function ReviewCard({ review, user, tags, onReport }) {
   return (
     <article className="message-panel feed-card">
       <header className="review-header">
@@ -47,12 +47,15 @@ function ReviewCard({ review, user, tags }) {
       </header>
       <ReviewComment review={review} />
       <PlaceTags tags={tags} />
-      <Link to={`/lugares/${encodeURIComponent(review.placeId)}`}>Ver lugar</Link>
+      <div className="feed-review-actions">
+        <Link to={`/lugares/${encodeURIComponent(review.placeId)}`}>Ver lugar</Link>
+        <button className="text-button" type="button" onClick={() => onReport(review)}>Denunciar</button>
+      </div>
     </article>
   )
 }
 
-export default function CommunityFeed({ items, tagsByPlace, user, confirmId, busy, onAskDelete, onCancel, onDelete }) {
+export default function CommunityFeed({ items, tagsByPlace, user, confirmId, busy, onAskDelete, onCancel, onDelete, onReport }) {
   return (
     <ul className="review-list">
       {items.map((item) => (
@@ -67,7 +70,7 @@ export default function CommunityFeed({ items, tagsByPlace, user, confirmId, bus
               onCancel={onCancel}
               onDelete={() => onDelete(item.id)}
             />
-          ) : <ReviewCard review={item} user={user} tags={tagsByPlace.get(item.placeId)} />}
+          ) : <ReviewCard review={item} user={user} tags={tagsByPlace.get(item.placeId)} onReport={onReport} />}
         </li>
       ))}
     </ul>
