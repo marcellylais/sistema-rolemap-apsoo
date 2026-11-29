@@ -30,6 +30,7 @@ dist-ssr
 
 # Banco de dados local
 backend/data/
+backend/uploads/
 *.sqlite
 *.sqlite3
 *.db

@@ -23,6 +23,12 @@ test('monta repositórios, serviços, controllers e middleware compartilhando um
     assert.equal(services.itineraries.placeRepository, repositories.places);
     assert.equal(services.favorites.userRepository, repositories.users);
     assert.equal(services.favorites.placeRepository, repositories.places);
+
+    assert.equal(services.photos.photoRepository, repositories.photos);
+    assert.equal(services.photos.placeRepository, repositories.places);
+    assert.equal(services.photos.fileStorage, application.photoStorage);
+    assert.equal(controllers.photos.photoService, services.photos);
+    assert.equal(typeof application.uploadPlacePhoto, 'function');
     assert.equal(controllers.users.userService, services.users);
     assert.equal(controllers.places.placeService, services.places);
     assert.equal(controllers.reviews.reviewService, services.reviews);
