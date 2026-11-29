@@ -62,6 +62,30 @@ const schemas = {
       averageRating: { type: 'number', nullable: true, example: 4.5 },
     },
   },
+
+  PlacePhoto: {
+    type: 'object',
+    properties: {
+      id: { type: 'string', example: 'photo-1' },
+      placeId: { type: 'string', example: 'place-1' },
+      uploaderId: { type: 'string', example: 'user-1' },
+      originalName: { type: 'string', example: 'entrada-do-parque.jpg' },
+      mimeType: {
+        type: 'string',
+        enum: ['image/jpeg', 'image/png', 'image/webp'],
+        example: 'image/jpeg',
+      },
+      sizeBytes: { type: 'integer', minimum: 1, example: 2048 },
+      caption: { type: 'string', example: 'Entrada principal do parque.' },
+      createdAt: {
+        type: 'string',
+        format: 'date-time',
+        example: '2026-11-29T10:30:00.000Z',
+      },
+      url: { type: 'string', example: '/uploads/places/arquivo-gerado.jpg' },
+    },
+  },
+
   Review: {
     type: 'object',
     properties: {
@@ -267,6 +291,61 @@ const paths = {
       },
     },
   },
+
+  '/api/places/{placeId}/photos': {
+    post: {
+      ...protectedOperation,
+      tags: ['Photos'],
+      summary: 'Adiciona uma fotografia a um lugar',
+      description: 'Recebe uma fotografia JPEG, PNG ou WebP de até 5 MB. O usuário é identificado pelo token JWT.',
+      parameters: [pathParam('placeId', 'place-1')],
+      requestBody: {
+        required: true,
+        content: {
+          'multipart/form-data': {
+            schema: {
+              type: 'object',
+              required: ['photo'],
+              properties: {
+                photo: {
+                  type: 'string',
+                  format: 'binary',
+                  description: 'Arquivo JPEG, PNG ou WebP de até 5 MB.',
+                },
+                caption: {
+                  type: 'string',
+                  description: 'Legenda opcional da fotografia.',
+                  example: 'Entrada principal do parque.',
+                },
+              },
+            },
+          },
+        },
+      },
+      responses: {
+        '201': success('Fotografia adicionada.', ref('PlacePhoto')),
+        '400': error('Arquivo ausente, formato inválido ou tamanho acima de 5 MB.'),
+        '401': error('Token ausente ou inválido.'),
+        '404': error('Lugar não encontrado.'),
+        '500': error('Erro interno.'),
+      },
+    },
+    get: {
+      tags: ['Photos'],
+      summary: 'Lista as fotografias de um lugar',
+      parameters: [pathParam('placeId', 'place-1')],
+      responses: {
+        '200': success('Fotografias do lugar, ordenadas da mais recente para a mais antiga.', {
+          type: 'array',
+          items: ref('PlacePhoto'),
+        }),
+        '400': error('Identificador do lugar inválido.'),
+        '404': error('Lugar não encontrado.'),
+        '500': error('Erro interno.'),
+      },
+    },
+  },
+
   '/api/reviews/places/{placeId}': {
     post: {
       ...protectedOperation, tags: ['Reviews'], summary: 'Cria ou atualiza a avaliação do usuário autenticado',
@@ -288,6 +367,28 @@ const paths = {
       },
     },
   },
+
+  '/api/places/{placeId}/photos/{photoId}': {
+    delete: {
+      ...protectedOperation,
+      tags: ['Photos'],
+      summary: 'Exclui uma fotografia de um lugar',
+      description: 'A fotografia pode ser excluída por quem a enviou, pelo autor do lugar ou por um administrador.',
+      parameters: [
+        pathParam('placeId', 'place-1'),
+        pathParam('photoId', 'photo-1'),
+      ],
+      responses: {
+        '204': success('Fotografia excluída; resposta sem corpo.'),
+        '400': error('Identificador inválido.'),
+        '401': error('Token ausente ou inválido.'),
+        '403': error('Usuário sem permissão para excluir a fotografia.'),
+        '404': error('Lugar ou fotografia não encontrado.'),
+        '500': error('Erro interno.'),
+      },
+    },
+  },
+
   '/api/reviews/{id}/reports': {
     post: {
       ...protectedOperation, tags: ['Reviews'], summary: 'Denuncia a nota ou comentário de uma avaliação',

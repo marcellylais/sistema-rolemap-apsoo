@@ -182,7 +182,7 @@ test('disponibiliza Swagger UI em /api-docs e documenta todas as famílias de ro
   const methods = Object.entries(swaggerSpec.paths).flatMap(([path, operations]) =>
     Object.keys(operations).map((method) => `${method.toUpperCase()} ${path}`),
   );
-  assert.equal(methods.length, 28);
+  assert.equal(methods.length, 31);
   for (const prefix of ['/api/users', '/api/places', '/api/reviews', '/api/itineraries', '/api/favorites']) {
     assert.ok(methods.some((entry) => entry.endsWith(prefix) || entry.includes(`${prefix}/`)), `${prefix} documented`);
   }
@@ -193,4 +193,8 @@ test('disponibiliza Swagger UI em /api-docs e documenta todas as famílias de ro
   assert.deepEqual(swaggerSpec.paths['/api/places'].post.security, [{ bearerAuth: [] }]);
   assert.equal(swaggerSpec.paths['/api/places/search'].get.parameters.length, 6);
   assert.equal(JSON.stringify(swaggerSpec).includes('JWT_SECRET'), false);
+  assert.ok(methods.includes('POST /api/places/{placeId}/photos'));
+  assert.ok(methods.includes('GET /api/places/{placeId}/photos'));
+  assert.ok(methods.includes('DELETE /api/places/{placeId}/photos/{photoId}'));
+  assert.equal(swaggerSpec.paths['/api/places/{placeId}/photos'].post.requestBody.content['multipart/form-data'].schema.properties.photo.format, 'binary');
 });
