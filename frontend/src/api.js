@@ -1,6 +1,11 @@
 const apiUrl = (import.meta.env.VITE_API_URL?.trim() || 'http://localhost:3000/api')
   .replace(/\/+$/, '')
 
+export function apiAssetUrl(path) {
+  const { origin } = new URL(apiUrl, window.location.origin)
+  return new URL(path, origin).href
+}
+
 export class ApiError extends Error {
   constructor(status) {
     super(`A API respondeu com o status ${status}.`)

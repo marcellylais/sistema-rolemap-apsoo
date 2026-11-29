@@ -129,7 +129,7 @@ a { color: var(--brand); }
 .review-card { display: grid; gap: .625rem; overflow-wrap: anywhere; }
 .review-card time { font-size: .875rem; }
 .review-comment { white-space: pre-wrap; }
-.review-confirmation { padding: .625rem .75rem; border-radius: 8px; background: var(--accent); color: var(--brand); }
+.action-confirmation { padding: .625rem .75rem; border-radius: 8px; background: var(--accent); color: var(--brand); }
 
 .review-dialog { width: min(34rem, calc(100% - 2rem)); max-height: calc(100% - 2rem); padding: clamp(1rem, 4vw, 2rem); border: 1px solid var(--border); border-radius: var(--radius); color: var(--ink); background: var(--surface); }
 .review-dialog::backdrop { background: rgb(23 44 35 / .45); }
@@ -175,8 +175,8 @@ a { color: var(--brand); }
 .itinerary-overview, .itinerary-delete { margin-top: 1rem; }
 .itinerary-description { white-space: pre-wrap; overflow-wrap: anywhere; }
 .itinerary-delete { display: grid; justify-items: end; gap: .625rem; }
-.itinerary-danger { color: #862f2a; border-color: #a6615c; }
-.itinerary-danger:hover { background: #fff0ee; }
+.button-danger { color: #862f2a; border-color: #a6615c; }
+.button-danger:hover { background: #fff0ee; }
 
 @media (max-width: 48rem) {
   .itinerary-list, .itinerary-grid { grid-template-columns: minmax(0, 1fr); }
@@ -215,3 +215,18 @@ a { color: var(--brand); }
 .place-tags { display: flex; flex-wrap: wrap; gap: .375rem; list-style: none; padding: 0; margin: .5rem 0 0; }
 .place-description .place-tags { margin-top: .75rem; }
 .place-tag { max-width: 100%; border-radius: 999px; padding: .125rem .625rem; color: var(--brand); background: var(--accent); font-size: .8125rem; font-weight: 650; overflow-wrap: anywhere; }
+
+.place-photos, .photo-form { display: grid; gap: .875rem; }
+.place-photos { margin-top: 1.75rem; }
+.photo-form { max-width: 36rem; }
+.photo-form > .button, .photo-login, .photo-remove { justify-self: start; }
+.photo-form input[type="file"] { max-width: 100%; }
+.photo-hint { font-size: .875rem; margin-top: -.5rem; }
+.photo-gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 16rem), 1fr)); gap: .75rem; margin: 0; padding: 0; list-style: none; }
+.photo-card { display: grid; align-content: start; gap: .5rem; }
+.photo-card figure { margin: 0; }
+.photo-card img, .photo-placeholder { display: block; width: 100%; aspect-ratio: 4 / 3; border-radius: 8px; background: var(--accent); }
+.photo-card img { object-fit: cover; }
+.photo-placeholder { display: grid; place-items: center; padding: .75rem; text-align: center; }
+.photo-card figcaption { margin-top: .5rem; overflow-wrap: anywhere; }
+.photo-actions { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: .5rem; }

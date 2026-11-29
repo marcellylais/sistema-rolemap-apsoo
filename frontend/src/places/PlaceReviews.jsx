@@ -54,7 +54,7 @@ export default function PlaceReviews({ placeId, placeTitle, refreshPlace }) {
       </header>
 
       {!session && expired && <p className="notice" role="status">Sua sessão expirou. Entre novamente para avaliar.</p>}
-      {confirmation && <p className="review-confirmation" role="status">{confirmation}</p>}
+      {confirmation && <p className="action-confirmation" role="status">{confirmation}</p>}
       {reviews.loading && (
         <p className={reviews.data ? 'muted' : 'message-panel'} role="status">
           {reviews.data ? 'Atualizando avaliações…' : 'Carregando avaliações…'}
