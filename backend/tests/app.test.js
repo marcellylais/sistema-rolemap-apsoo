@@ -11,6 +11,7 @@ const CONTROLLER_METHODS = {
   reviewController: ['createOrUpdate', 'findById', 'findByPlaceId', 'findByUserId', 'delete', 'report', 'listPendingReports', 'moderateReport'],
   itineraryController: ['create', 'findAll', 'findById', 'update', 'addPlace', 'removePlace', 'delete'],
   favoriteController: ['add', 'remove', 'findAll', 'check'],
+  photoController: ['add', 'findAll', 'delete'],
 };
 
 function makeControllers(calls = []) {
@@ -38,6 +39,16 @@ function makeAuthMiddleware(events = []) {
   };
 }
 
+function makeUploadMiddleware() {
+  return (req, _res, next) => {
+    req.file = {
+      filename: 'foto-teste.jpg',
+    };
+
+    return next();
+  };
+}
+
 async function withApp(app, runRequests) {
   const server = createServer(app).listen(0, '127.0.0.1');
   await once(server, 'listening');
@@ -54,7 +65,7 @@ test('createApp configura Express e encaminha os cinco grupos de rotas', async (
   const calls = [];
   const authEvents = [];
   const controllers = makeControllers(calls);
-  const app = createApp({ ...controllers, authenticateToken: makeAuthMiddleware(authEvents) });
+  const app = createApp({ ...controllers, authenticateToken: makeAuthMiddleware(authEvents), uploadPlacePhoto: makeUploadMiddleware()});
   assert.equal(typeof app.listen, 'function');
 
   await withApp(app, async (baseUrl) => {
@@ -103,6 +114,7 @@ test('aplica CORS com as opções injetadas', async () => {
   const app = createApp({
     ...controllers,
     authenticateToken: makeAuthMiddleware(),
+    uploadPlacePhoto: makeUploadMiddleware(),
     corsOptions: { origin: 'https://rolemap.example' },
   });
 
@@ -128,7 +140,7 @@ test('mantém públicas as consultas de lugares/avaliações e protege roteiros/
   const calls = [];
   const authEvents = [];
   const controllers = makeControllers(calls);
-  const app = createApp({ ...controllers, authenticateToken: makeAuthMiddleware(authEvents) });
+  const app = createApp({ ...controllers, authenticateToken: makeAuthMiddleware(authEvents), uploadPlacePhoto: makeUploadMiddleware()});
 
   await withApp(app, async (baseUrl) => {
     assert.equal((await fetch(`${baseUrl}/api/places`)).status, 200);
@@ -144,19 +156,21 @@ test('valida dependências obrigatórias e suas interfaces', () => {
   const dependencies = {
     ...makeControllers(),
     authenticateToken: makeAuthMiddleware(),
+    uploadPlacePhoto: makeUploadMiddleware(),
   };
-  for (const dependency of [...Object.keys(CONTROLLER_METHODS), 'authenticateToken']) {
+  for (const dependency of [...Object.keys(CONTROLLER_METHODS), 'authenticateToken', 'uploadPlacePhoto']) {
     const incomplete = { ...dependencies };
     delete incomplete[dependency];
     assert.throws(() => createApp(incomplete), TypeError);
   }
   assert.throws(() => createApp({ ...dependencies, authenticateToken: {} }), /authenticateToken to be a middleware function/);
   assert.throws(() => createApp({ ...dependencies, placeController: {} }), /PlaceController with place operation methods/);
+  assert.throws(() => createApp({...dependencies, uploadPlacePhoto: {}}), /uploadPlacePhoto to be a middleware function/);
   assert.throws(() => createApp(null), /dependency object/);
 });
 
 test('disponibiliza Swagger UI em /api-docs e documenta todas as famílias de rotas', async () => {
-  const app = createApp({ ...makeControllers(), authenticateToken: makeAuthMiddleware() });
+  const app = createApp({ ...makeControllers(), authenticateToken: makeAuthMiddleware(), uploadPlacePhoto: makeUploadMiddleware()});
 
   await withApp(app, async (baseUrl) => {
     const response = await fetch(`${baseUrl}/api-docs/`);

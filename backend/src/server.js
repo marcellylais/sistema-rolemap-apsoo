@@ -9,19 +9,29 @@ import { PlaceRepository } from './infrastructure/repositories/PlaceRepository.j
 import { GoogleGeocodingClient } from './infrastructure/geocoding/GoogleGeocodingClient.js';
 import { ReviewRepository } from './infrastructure/repositories/ReviewRepository.js';
 import { ItineraryRepository } from './infrastructure/repositories/ItineraryRepository.js';
+import { PlacePhotoRepository } from './infrastructure/repositories/PlacePhotoRepository.js';
 import { UserService } from './application/services/UserService.js';
 import { PlaceService } from './application/services/PlaceService.js';
 import { ReviewService } from './application/services/ReviewService.js';
 import { ItineraryService } from './application/services/ItineraryService.js';
 import { FavoriteService } from './application/services/FavoriteService.js';
 import { TokenService } from './application/services/TokenService.js';
+import { PlacePhotoService } from './application/services/PlacePhotoService.js';
 import { authenticateToken as createAuthenticateToken } from './application/middleware/authenticateToken.js';
 import { UserController } from './application/controllers/UserController.js';
 import { PlaceController } from './application/controllers/PlaceController.js';
 import { ReviewController } from './application/controllers/ReviewController.js';
 import { ItineraryController } from './application/controllers/ItineraryController.js';
 import { FavoriteController } from './application/controllers/FavoriteController.js';
+import { PlacePhotoController } from './application/controllers/PlacePhotoController.js';
+import { LocalPhotoStorage } from './infrastructure/storage/LocalPhotoStorage.js';
+import { createPlacePhotoUpload } from './application/middleware/uploadPlacePhoto.js';
 import { createApp } from './app.js';
+
+// A pasta uploads ficará dentro de backend.
+const DEFAULT_UPLOADS_DIRECTORY = fileURLToPath(
+  new URL('../uploads/', import.meta.url),
+);
 
 function closeQuietly(database) {
   try {
@@ -37,6 +47,7 @@ export function createApplication({
   passwordHasher = bcrypt,
   geocodingClientFactory = (options) => new GoogleGeocodingClient(options),
   appFactory = createApp,
+  uploadsDirectory = DEFAULT_UPLOADS_DIRECTORY,
 } = {}) {
   if (!env || typeof env !== 'object') throw new TypeError('createApplication requires an environment object.');
   if (typeof env.JWT_SECRET !== 'string' || !env.JWT_SECRET.trim()) {
@@ -50,11 +61,20 @@ export function createApplication({
   try {
     database = databaseOpener({ databasePath: env.ROLEMAP_DB_PATH || undefined });
 
+    // Define onde os arquivos das fotografias serão armazenados.
+    const photoStorage = new LocalPhotoStorage({
+      directory: resolve(
+        uploadsDirectory,
+        'places',
+      ),
+    });
+
     const repositories = {
       users: new UserRepository(database),
       places: new PlaceRepository(database),
       reviews: new ReviewRepository(database),
       itineraries: new ItineraryRepository(database),
+      photos: new PlacePhotoRepository(database),
     };
 
     const geocodingClient = geocodingClientFactory({ apiKey: env.GOOGLE_MAPS_API_KEY });
@@ -65,6 +85,7 @@ export function createApplication({
       reviews: new ReviewService(repositories.reviews, repositories.places, repositories.users),
       itineraries: new ItineraryService(repositories.itineraries, repositories.places),
       favorites: new FavoriteService(repositories.users, repositories.places),
+      photos: new PlacePhotoService(repositories.photos, repositories.places, photoStorage),
     };
 
     const controllers = {
@@ -73,18 +94,25 @@ export function createApplication({
       reviews: new ReviewController(services.reviews),
       itineraries: new ItineraryController(services.itineraries),
       favorites: new FavoriteController(services.favorites),
+      photos: new PlacePhotoController(services.photos),
     };
     const authenticateToken = createAuthenticateToken(tokenService);
+
+    const uploadPlacePhoto = createPlacePhotoUpload({directory: photoStorage.directory});
+
     const app = appFactory({
       userController: controllers.users,
       placeController: controllers.places,
       reviewController: controllers.reviews,
       itineraryController: controllers.itineraries,
       favoriteController: controllers.favorites,
+      photoController: controllers.photos,
+      uploadPlacePhoto,
+      uploadsDirectory,
       authenticateToken,
     });
 
-    return { app, database, repositories, services, controllers, tokenService, authenticateToken, geocodingClient };
+    return { app, database, repositories, services, controllers, tokenService, authenticateToken, geocodingClient, photoStorage, uploadPlacePhoto};
   } catch (error) {
     closeQuietly(database);
     throw error;
