@@ -1,5 +1,6 @@
 import { Link } from 'react-router'
 import PlaceRating from './PlaceRating.jsx'
+import PlaceTags from './PlaceTags.jsx'
 
 export default function PlaceList({ places, search = '', fromSaved = false }) {
   return (
@@ -14,6 +15,7 @@ export default function PlaceList({ places, search = '', fromSaved = false }) {
             <div className="place-copy">
               <h3>{place.title}</h3>
               <p className="muted">{place.category}</p>
+              <PlaceTags tags={place.tags} />
             </div>
             <PlaceRating value={place.averageRating} />
             <span className="place-arrow" aria-hidden="true">›</span>

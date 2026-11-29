@@ -26,7 +26,3 @@ npm run dev
 O frontend usa `http://localhost:3000/api` por padrão. Se a API estiver em outro endereço, copie `frontend/.env.example` para `frontend/.env.local`, ajuste `VITE_API_URL` e reinicie o Vite. A função **Perto de mim** usa a localização do navegador em localhost ou HTTPS.
 
 Para verificar o código e gerar o build, execute `npm run lint` e `npm run build` dentro de `frontend/`.
-
-## Pendências da API
-
-- [ ] Incluir `placeIds` no JSON retornado por `POST /api/itineraries`, `GET /api/itineraries` e `GET /api/itineraries/:id`, conforme o contrato do Swagger. A ordem já é persistida, mas o campo não é serializado. A tela de Roteiros precisa dele para exibir e gerenciar as paradas após recarregar. Validar que um roteiro com duas paradas retorna os IDs na ordem salva e que um roteiro sem paradas retorna `[]`.

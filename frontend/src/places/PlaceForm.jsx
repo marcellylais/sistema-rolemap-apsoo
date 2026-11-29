@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router'
+import PlaceTagEditor from './PlaceTagEditor.jsx'
+import { normalizePlaceTags } from './place-tags.js'
 
 const coordinates = [
   { name: 'latitude', label: 'Latitude', limit: 90, example: '-8,0631' },
@@ -24,6 +26,7 @@ export default function PlaceForm({ place, cancelTo, backState, onSave }) {
   const [errors, setErrors] = useState({})
   const [requestError, setRequestError] = useState('')
   const [saving, setSaving] = useState(false)
+  const [tags, setTags] = useState(place?.tags ?? [])
   const pending = useRef(null)
 
   useEffect(() => () => pending.current?.abort(), [])
@@ -38,6 +41,7 @@ export default function PlaceForm({ place, cancelTo, backState, onSave }) {
       title: fields.get('title').trim(),
       category: fields.get('category').trim(),
       description: fields.get('description').trim(),
+      tags: normalizePlaceTags([...tags, fields.get('tag-draft')]),
     }
     const validation = {}
     if (!input.title) validation.title = 'Informe o título do lugar.'
@@ -78,7 +82,7 @@ export default function PlaceForm({ place, cancelTo, backState, onSave }) {
 
   return (
     <form className={place ? 'place-form place-form-edit' : 'place-form'} onSubmit={submit} noValidate>
-      <div className={place ? undefined : 'place-form-grid'}>
+      <div className={place ? 'place-form-stack' : 'place-form-grid'}>
         <section className="message-panel place-form-panel" aria-labelledby="place-form-information">
           <h2 id="place-form-information">Informações do lugar</h2>
           <div className="place-field">
@@ -101,30 +105,33 @@ export default function PlaceForm({ place, cancelTo, backState, onSave }) {
           </div>
         </section>
 
-        {!place && (
-          <section className="message-panel place-form-panel" aria-labelledby="place-form-location">
-            <h2 id="place-form-location">Localização</h2>
-            <p className="muted" id="place-coordinate-help">Use vírgula ou ponto para separar os decimais.</p>
-            <div className="place-coordinate-fields">
-              {coordinates.map(({ name, label, example }) => (
-                <div className="place-field" key={name}>
-                  <label htmlFor={`place-${name}`}>{label}</label>
-                  <input
-                    id={`place-${name}`}
-                    name={name}
-                    inputMode="decimal"
-                    placeholder={example}
-                    required
-                    disabled={saving}
-                    aria-invalid={Boolean(errors[name])}
-                    aria-describedby={errors[name] ? `place-${name}-error` : 'place-coordinate-help'}
-                  />
-                  {errors[name] && <p id={`place-${name}-error`} className="place-field-error" role="alert">{errors[name]}</p>}
-                </div>
-              ))}
-            </div>
-          </section>
-        )}
+        <div className="place-form-side">
+          {!place && (
+            <section className="message-panel place-form-panel" aria-labelledby="place-form-location">
+              <h2 id="place-form-location">Localização</h2>
+              <p className="muted" id="place-coordinate-help">Use vírgula ou ponto para separar os decimais.</p>
+              <div className="place-coordinate-fields">
+                {coordinates.map(({ name, label, example }) => (
+                  <div className="place-field" key={name}>
+                    <label htmlFor={`place-${name}`}>{label}</label>
+                    <input
+                      id={`place-${name}`}
+                      name={name}
+                      inputMode="decimal"
+                      placeholder={example}
+                      required
+                      disabled={saving}
+                      aria-invalid={Boolean(errors[name])}
+                      aria-describedby={errors[name] ? `place-${name}-error` : 'place-coordinate-help'}
+                    />
+                    {errors[name] && <p id={`place-${name}-error`} className="place-field-error" role="alert">{errors[name]}</p>}
+                  </div>
+                ))}
+              </div>
+            </section>
+          )}
+          <PlaceTagEditor tags={tags} setTags={setTags} disabled={saving} />
+        </div>
       </div>
 
       {requestError && <p className="notice form-error" role="alert">{requestError}</p>}

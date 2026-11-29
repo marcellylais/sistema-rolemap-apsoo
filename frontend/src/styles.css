@@ -202,3 +202,16 @@ a { color: var(--brand); }
 @media (max-width: 24rem) {
   .place-coordinate-fields { grid-template-columns: minmax(0, 1fr); }
 }
+
+.place-form-side, .place-form-stack { display: grid; align-content: start; gap: .875rem; }
+.tag-options { display: flex; flex-wrap: wrap; gap: .875rem 1.5rem; }
+.tag-option-group { display: grid; min-width: 0; max-width: 100%; align-content: start; gap: .5rem; }
+.tag-group-label { font-size: .875rem; font-weight: 650; color: var(--muted); }
+.tag-filter { display: grid; gap: .625rem; padding-top: .875rem; margin-top: 1rem; border-top: 1px solid var(--border); }
+.tag-filter > p { font-size: .875rem; }
+.chip:disabled { opacity: .66; cursor: default; }
+.place-tag-entry { display: flex; flex-wrap: wrap; gap: .5rem; }
+.place-tag-entry input { flex: 1 1 13ch; }
+.place-tags { display: flex; flex-wrap: wrap; gap: .375rem; list-style: none; padding: 0; margin: .5rem 0 0; }
+.place-description .place-tags { margin-top: .75rem; }
+.place-tag { max-width: 100%; border-radius: 999px; padding: .125rem .625rem; color: var(--brand); background: var(--accent); font-size: .8125rem; font-weight: 650; overflow-wrap: anywhere; }
