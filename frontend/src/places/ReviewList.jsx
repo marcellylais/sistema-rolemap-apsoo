@@ -1,8 +1,9 @@
 import PlaceRating from './PlaceRating.jsx'
+import ReviewComment from './ReviewComment.jsx'
 
 const formatDate = new Intl.DateTimeFormat('pt-BR', { dateStyle: 'medium' })
 
-export default function ReviewList({ reviews, userId }) {
+export default function ReviewList({ reviews, userId, onReport }) {
   if (reviews.length === 0) {
     return <p className="message-panel muted">Este lugar ainda não tem avaliações.</p>
   }
@@ -18,9 +19,8 @@ export default function ReviewList({ reviews, userId }) {
             </div>
             <PlaceRating value={review.rating} />
           </div>
-          {review.commentHidden
-            ? <p className="muted">Comentário oculto pela moderação.</p>
-            : review.comment && <p className="review-comment">{review.comment}</p>}
+          <ReviewComment review={review} />
+          <button className="text-button" type="button" onClick={() => onReport(review)}>Denunciar</button>
         </li>
       ))}
     </ul>

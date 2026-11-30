@@ -3,6 +3,8 @@ import { useAuth } from '../auth/auth-context.js'
 import PlaceFavorite from '../favorites/PlaceFavorite.jsx'
 import { useApiResource } from '../useApiResource.js'
 import PlaceRating from './PlaceRating.jsx'
+import PlacePhotos from './PlacePhotos.jsx'
+import PlaceTags from './PlaceTags.jsx'
 import PlaceReviews from './PlaceReviews.jsx'
 import { canEditPlace } from './place-permissions.js'
 
@@ -58,7 +60,9 @@ export default function PlaceDetails() {
           <section className="place-description" aria-labelledby="about-heading">
             <h2 id="about-heading">Sobre o lugar</h2>
             <p>{place.data.description || 'Este lugar ainda não tem descrição.'}</p>
+            <PlaceTags tags={place.data.tags} />
           </section>
+          <PlacePhotos key={`photos-${placeId}`} place={place.data} />
           <PlaceReviews
             key={placeId}
             placeId={placeId}

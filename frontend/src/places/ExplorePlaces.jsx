@@ -2,14 +2,18 @@ import { useRef, useState } from 'react'
 import { useSearchParams } from 'react-router'
 import { useApiResource } from '../useApiResource.js'
 import PlaceList from './PlaceList.jsx'
+import TagOptions from './TagOptions.jsx'
 
 const nearbyRadiusKm = 5
 const categoryCollator = new Intl.Collator('pt-BR')
 
-function searchPath(name, category, nearby) {
+function searchPath(name, category, tags, nearby) {
   const query = new URLSearchParams()
   if (name) query.set('name', name)
   if (category) query.set('category', category)
+  for (const tag of tags) query.append('tags', tag)
+  // A lone query value is split by commas on the server. Repeat it so a literal comma stays part of the tag.
+  if (tags.length === 1 && tags[0].includes(',')) query.append('tags', tags[0])
 
   if (nearby) {
     query.set('latitude', nearby.latitude)
@@ -27,7 +31,8 @@ export default function ExplorePlaces({ nearby, setNearby }) {
   const [locationError, setLocationError] = useState('')
   const name = searchParams.get('nome')?.trim() || ''
   const category = searchParams.get('categoria')?.trim() || ''
-  const path = searchPath(name, category, nearby)
+  const tags = [...new Set(searchParams.getAll('tag').map((tag) => tag.trim()).filter(Boolean))]
+  const path = searchPath(name, category, tags, nearby)
   const catalog = useApiResource('/places')
   const filtered = useApiResource(path)
   const results = path ? filtered : catalog
@@ -37,11 +42,22 @@ export default function ExplorePlaces({ nearby, setNearby }) {
     ...(category ? [category] : []),
   ])].sort(categoryCollator.compare)
 
-  function updateFilters(nextName, nextCategory) {
+  const availableTags = [...new Set([
+    ...(catalog.data ?? []).flatMap((place) => place.tags ?? []),
+    ...tags,
+  ])].sort(categoryCollator.compare)
+
+  function updateFilters(nextName, nextCategory, nextTags = tags) {
     const query = new URLSearchParams()
     if (nextName) query.set('nome', nextName)
     if (nextCategory) query.set('categoria', nextCategory)
+    for (const tag of nextTags) query.append('tag', tag)
     if (query.toString() !== searchParams.toString()) setSearchParams(query)
+  }
+
+  function toggleTag(tag) {
+    const nextTags = tags.includes(tag) ? tags.filter((item) => item !== tag) : [...tags, tag]
+    updateFilters(name, category, nextTags)
   }
 
   function searchByName(event) {
@@ -80,7 +96,7 @@ export default function ExplorePlaces({ nearby, setNearby }) {
   function clearFilters() {
     setNearby(null)
     setLocationError('')
-    updateFilters('', '')
+    updateFilters('', '', [])
     if (nameField.current) nameField.current.value = ''
   }
 
@@ -121,10 +137,16 @@ export default function ExplorePlaces({ nearby, setNearby }) {
             </button>
           )}
         </div>
+        {availableTags.length > 0 && (
+          <div className="tag-filter">
+            <TagOptions tags={availableTags} isSelected={(tag) => tags.includes(tag)} onToggle={toggleTag} />
+            {tags.length > 1 && <p className="muted">Os resultados incluem lugares com pelo menos uma das tags selecionadas.</p>}
+          </div>
+        )}
         {nearby && <p className="muted nearby-status" role="status">Lugares em até {nearbyRadiusKm} km de você.</p>}
         {path && catalog.error && (
           <p className="notice">
-            Não foi possível carregar todas as categorias.{' '}
+            Não foi possível carregar todas as categorias e tags.{' '}
             <button className="text-button" type="button" onClick={catalog.retry}>Tentar novamente</button>
           </p>
         )}

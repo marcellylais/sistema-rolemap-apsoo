@@ -33,10 +33,20 @@ export function useApiResource(path, request = apiRequest) {
   const resource = result?.path === path && result.request === request ? result : null
   const current = resource?.attempt === attempt ? resource : null
 
+  function retry() {
+    setAttempt((previous) => previous + 1)
+  }
+
+  function invalidate() {
+    setResult(null)
+    retry()
+  }
+
   return {
     data: resource?.data,
     error: current?.error,
     loading: Boolean(path && !current),
-    retry: () => setAttempt((previous) => previous + 1),
+    retry,
+    invalidate,
   }
 }

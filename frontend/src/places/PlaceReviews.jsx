@@ -4,6 +4,7 @@ import { useAuth } from '../auth/auth-context.js'
 import { useApiResource } from '../useApiResource.js'
 import ReviewDialog from './ReviewDialog.jsx'
 import ReviewList from './ReviewList.jsx'
+import ReviewReporting from './ReviewReporting.jsx'
 
 export default function PlaceReviews({ placeId, placeTitle, refreshPlace }) {
   const { session, expired, authenticatedRequest } = useAuth()
@@ -35,6 +36,12 @@ export default function PlaceReviews({ placeId, placeTitle, refreshPlace }) {
     refreshPlace()
   }
 
+  function refreshReviewsAfterReport(hidden) {
+    if (hidden) reviews.invalidate()
+    else reviews.retry()
+    refreshPlace()
+  }
+
   return (
     <section className="place-reviews" aria-labelledby="reviews-heading">
       <header className="review-header">
@@ -54,7 +61,7 @@ export default function PlaceReviews({ placeId, placeTitle, refreshPlace }) {
       </header>
 
       {!session && expired && <p className="notice" role="status">Sua sessão expirou. Entre novamente para avaliar.</p>}
-      {confirmation && <p className="review-confirmation" role="status">{confirmation}</p>}
+      {confirmation && <p className="action-confirmation" role="status">{confirmation}</p>}
       {reviews.loading && (
         <p className={reviews.data ? 'muted' : 'message-panel'} role="status">
           {reviews.data ? 'Atualizando avaliações…' : 'Carregando avaliações…'}
@@ -66,7 +73,9 @@ export default function PlaceReviews({ placeId, placeTitle, refreshPlace }) {
           <button className="button" type="button" onClick={reviews.retry}>Tentar novamente</button>
         </div>
       )}
-      {reviews.data && <ReviewList reviews={reviews.data} userId={userId} />}
+      <ReviewReporting onReported={refreshReviewsAfterReport}>
+        {(onReport) => reviews.data && <ReviewList reviews={reviews.data} userId={userId} onReport={onReport} />}
+      </ReviewReporting>
       {session && showForm && (
         <ReviewDialog
           placeTitle={placeTitle}

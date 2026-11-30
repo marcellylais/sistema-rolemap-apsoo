@@ -114,7 +114,7 @@ function ItineraryEditor({ path, itinerary, stops, refresh, refreshing }) {
   return (
     <article>
       <header className="page-intro"><h1>{itinerary.title}</h1></header>
-      {feedback && <p className={feedback.error ? 'notice' : 'review-confirmation'} role={feedback.error ? 'alert' : 'status'}>{feedback.text}</p>}
+      {feedback && <p className={feedback.error ? 'notice' : 'action-confirmation'} role={feedback.error ? 'alert' : 'status'}>{feedback.text}</p>}
       <div className="itinerary-grid itinerary-overview">
         <section className="message-panel itinerary-panel" aria-labelledby="stored-itinerary-information">
           <h2 id="stored-itinerary-information">Informações do roteiro</h2>
@@ -151,14 +151,14 @@ function ItineraryEditor({ path, itinerary, stops, refresh, refreshing }) {
             <p>Excluir este roteiro e suas paradas?</p>
             <div className="itinerary-actions">
               <button className="button" type="button" disabled={busy} onClick={() => setConfirmDelete(false)}>Cancelar exclusão</button>
-              <button className="button itinerary-danger" type="button" disabled={busy} onClick={() => {
+              <button className="button button-danger" type="button" disabled={busy} onClick={() => {
                 change(path, { method: 'DELETE' }, null, () => navigate('/roteiros', { replace: true }))
               }}>
                 Confirmar exclusão
               </button>
             </div>
           </>
-        ) : <button className="button itinerary-danger" type="button" disabled={busy} onClick={() => setConfirmDelete(true)}>Excluir roteiro</button>}
+        ) : <button className="button button-danger" type="button" disabled={busy} onClick={() => setConfirmDelete(true)}>Excluir roteiro</button>}
       </section>
     </article>
   )
