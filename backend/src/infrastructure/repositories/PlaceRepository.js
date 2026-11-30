@@ -227,6 +227,14 @@ export class PlaceRepository {
     return loadPlaceData(this.database, [toPlace(row)])[0];
   }
 
+  findMapMarkers() {
+    return this.database.prepare(`
+      SELECT id, title, latitude, longitude
+      FROM places
+      ORDER BY created_at, id
+    `).all();
+  }
+
   findAll() {
     const rows = this.database.prepare(`
       SELECT ${PLACE_COLUMNS}

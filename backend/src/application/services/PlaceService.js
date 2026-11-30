@@ -167,6 +167,7 @@ export class PlaceService {
       || typeof placeRepository.create !== 'function'
       || typeof placeRepository.findById !== 'function'
       || typeof placeRepository.findAll !== 'function'
+      || typeof placeRepository.findMapMarkers !== 'function'
       || typeof placeRepository.findByCategory !== 'function'
       || typeof placeRepository.search !== 'function'
       || typeof placeRepository.update !== 'function') {
@@ -202,6 +203,10 @@ export class PlaceService {
 
   findAll() {
     return this.placeRepository.findAll();
+  }
+
+  findMapMarkers() {
+    return this.placeRepository.findMapMarkers();
   }
 
   findByCategory(category) {
