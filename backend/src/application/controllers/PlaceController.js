@@ -75,6 +75,7 @@ export class PlaceController {
       'create',
       'findById',
       'findAll',
+      'findMapMarkers',
       'findByCategory',
       'search',
       'update',
@@ -137,6 +138,16 @@ export class PlaceController {
       const places = await this.placeService.findAll();
 
       return res.status(200).json(places.map(serializePlace));
+    } catch (error) {
+      return this.#sendError(res, error);
+    }
+  }
+
+  async findMapMarkers(_req, res) {
+    try {
+      const markers = await this.placeService.findMapMarkers();
+
+      return res.status(200).json(markers);
     } catch (error) {
       return this.#sendError(res, error);
     }

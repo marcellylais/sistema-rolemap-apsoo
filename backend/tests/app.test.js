@@ -14,6 +14,7 @@ const CONTROLLER_METHODS = {
     'create',
     'findById',
     'findAll',
+    'findMapMarkers',
     'findByCategory',
     'search',
     'update',
@@ -551,7 +552,7 @@ test(
 
     assert.equal(
       methods.length,
-      35,
+      36,
     );
 
     for (const prefix of [
@@ -620,6 +621,37 @@ test(
       ),
     );
 
+    assert.equal(
+      methods.length,
+      36,
+    );
+
+    for (const prefix of [
+      '/api/users',
+      '/api/places',
+      '/api/reviews',
+      '/api/itineraries',
+      '/api/favorites',
+      '/api/posts',
+      '/api/feed',
+    ]) {
+      assert.ok(
+        methods.some(
+          (entry) => (
+            entry.endsWith(prefix)
+            || entry.includes(`${prefix}/`)
+          ),
+        ),
+        `${prefix} documented`,
+      );
+    }
+
+    assert.ok(
+      methods.includes(
+        'GET /api/places/map',
+      ),
+    );
+    
     assert.ok(
       methods.includes(
         'GET /api/places/{placeId}/photos',
