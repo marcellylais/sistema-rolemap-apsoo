@@ -229,6 +229,8 @@ function configuredPort(portValue) {
 
 export async function startServer({
   env = process.env,
+  host,
+  uploadsDirectory,
   databaseOpener = openDatabase,
   passwordHasher = bcrypt,
   geocodingClientFactory = (options) => (
@@ -247,6 +249,7 @@ export async function startServer({
     passwordHasher,
     geocodingClientFactory,
     appFactory,
+    uploadsDirectory,
   });
 
   let closeDatabase;
@@ -287,7 +290,8 @@ export async function startServer({
         server.once('error', onStartupError);
 
         try {
-          server.listen(port);
+          if (host) server.listen(port, host);
+          else server.listen(port);
         } catch (error) {
           onStartupError(error);
         }
