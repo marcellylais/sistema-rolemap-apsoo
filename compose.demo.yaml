@@ -1,5 +1,0 @@
-services:
-  api:
-    environment:
-      ROLEMAP_DB_PATH: /app/data/demo/rolemap.sqlite
-    command: ["sh", "-c", "npm run seed:demo && exec node src/server.js"]

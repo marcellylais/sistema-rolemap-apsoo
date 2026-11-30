@@ -4,15 +4,13 @@ Aplicação para descobrir lugares, compartilhar avaliações e montar roteiros.
 
 ## Rodar a demo
 
-Na raiz do projeto, copie `.env.example` para `.env` e preencha `JWT_SECRET` com uma chave aleatória. Depois, com Docker Compose v2:
+Com o Docker rodando, abra um terminal na raiz do projeto e execute:
 
 ```sh
-ROLEMAP_PORT=8081 docker compose -p rolemap-demo -f compose.yaml -f compose.demo.yaml up --build -d --wait
+docker compose up --build -d --wait
 ```
 
-No PowerShell, execute `$env:ROLEMAP_PORT = '8081'`, rode o comando a partir de `docker compose` e depois limpe a variável com `Remove-Item Env:ROLEMAP_PORT`.
-
-Abra [localhost:8081](http://localhost:8081). A demo já vem com lugares, avaliações, postagens e roteiros.
+Abra [localhost:8080](http://localhost:8080). O Compose sobe o frontend e a API, cria o banco da demo e gera a chave da sessão automaticamente. A demo já vem com lugares, avaliações, postagens e roteiros.
 
 | Perfil | E-mail | Senha |
 | --- | --- | --- |
@@ -24,18 +22,20 @@ Na conta de usuário, abra **Salvos** ou o roteiro **Sábado cultural**. Na cont
 Para parar a demo e preservar os dados:
 
 ```sh
-docker compose -p rolemap-demo -f compose.yaml -f compose.demo.yaml down
+docker compose down
 ```
 
 ## Rodar com banco vazio
 
-Com o `.env` configurado, execute na raiz:
+Para começar com banco vazio, use um projeto Docker separado. No Linux ou macOS:
 
 ```sh
-docker compose up --build -d --wait
+ROLEMAP_DEMO=0 ROLEMAP_PORT=8082 docker compose -p rolemap-vazio up --build -d --wait
 ```
 
-Abra [localhost:8080](http://localhost:8080) e clique em **Criar conta**. A [documentação da API](http://localhost:8080/api-docs/) está no Swagger. O banco e as fotos ficam em volumes separados dos da demo. Use `docker compose down` para parar.
+No PowerShell, use um terminal separado e defina `$env:ROLEMAP_DEMO = '0'` e `$env:ROLEMAP_PORT = '8082'` antes de rodar o trecho a partir de `docker compose`.
+
+Abra [localhost:8082](http://localhost:8082) e clique em **Criar conta**. Use `docker compose -p rolemap-vazio down` para parar.
 
 ## Rodar sem Docker
 
