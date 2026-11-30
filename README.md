@@ -163,6 +163,26 @@ sistema-rolemap-apsoo/
 
 O backend está organizado em camadas para separar as regras de negócio, os casos de uso, a persistência e as rotas HTTP.
 
+## Rodar com Docker Compose
+
+Na raiz do projeto, copie `.env.example` para `.env` e preencha `JWT_SECRET` com uma chave aleatória. Você pode gerar uma com `openssl rand -hex 32`. A chave do Google Maps é opcional.
+
+```sh
+docker compose up --build -d
+```
+
+Abra [o Rolemap](http://localhost:8080) ou [a documentação Swagger](http://localhost:8080/api-docs/). O Nginx serve o frontend e encaminha `/api` e `/uploads` para o backend. O SQLite e os uploads ficam em volumes Docker. `docker compose down` para os serviços e preserva esses dados. `ROLEMAP_PORT` permite trocar a porta publicada.
+
+Para rodar com os dados da demo em volumes separados, use outro nome de projeto e uma porta diferente:
+
+```sh
+ROLEMAP_PORT=8081 docker compose -p rolemap-demo -f compose.yaml -f compose.demo.yaml up --build -d
+```
+
+No PowerShell, defina `$env:ROLEMAP_PORT = '8081'` antes de executar `docker compose`.
+
+Abra [a demo](http://localhost:8081) e use as contas da seção abaixo. Para parar essa instância, execute `docker compose -p rolemap-demo -f compose.yaml -f compose.demo.yaml down`.
+
 ## Rodar a demo
 
 Com Node.js 22.13+ na linha 22 ou 24+ e as dependências dos dois projetos instaladas, execute na raiz:
