@@ -1,187 +1,58 @@
 # Rolemap
 
-O Rolemap é uma aplicação para descobrir, avaliar e organizar lugares. O repositório contém a API em `backend/` e o frontend React com Vite em `frontend/`.
-
-## Pré-requisitos
-
-- Git
-- Node.js 22.13 ou superior
-- npm
-
-## Clonar o projeto
-
-```sh
-git clone https://github.com/marcellylais/sistema-rolemap-apsoo.git
-cd sistema-rolemap-apsoo
-```
-
-## Configurar e executar o backend
-
-Entre na pasta do backend:
-
-```sh
-cd backend
-```
-
-Instale as dependências:
-
-```sh
-npm ci
-```
-
-Crie o arquivo `.env` a partir do modelo.
-
-No PowerShell:
-
-```powershell
-Copy-Item .env.example .env
-```
-
-No Linux ou macOS:
-
-```sh
-cp .env.example .env
-```
-
-Configure o arquivo `backend/.env`:
-
-```env
-JWT_SECRET=chave-secreta-local-para-desenvolvimento
-PORT=3000
-GOOGLE_MAPS_API_KEY=
-ROLEMAP_DB_PATH=./data/rolemap.sqlite
-```
-
-Inicie a API:
-
-```sh
-npm start
-```
-
-A API estará disponível em:
-
-- API: http://localhost:3000/api
-- Swagger: http://localhost:3000/api-docs
-
-> Não envie o arquivo `.env` ao GitHub. Ele contém configurações locais e pode conter dados secretos.
-
-## Executar os testes do backend
-
-Dentro da pasta `backend`, execute:
-
-```sh
-npm test
-```
-
-Todos os testes devem passar antes de enviar alterações ou realizar uma integração entre branches.
-
-## Configurar e executar o frontend
-
-Em outro terminal, partindo da raiz do projeto:
-
-```sh
-cd frontend
-npm ci
-npm run dev
-```
-
-Abra no navegador o endereço exibido pelo Vite.
-
-O frontend usa `http://localhost:3000/api` por padrão. Se a API estiver em outro endereço, copie `frontend/.env.example` para `frontend/.env.local`, altere `VITE_API_URL` e reinicie o Vite.
-
-A função **Perto de mim** precisa da permissão de localização do navegador e funciona em `localhost` ou HTTPS.
-
-## Verificar o frontend
-
-Dentro da pasta `frontend`, execute:
-
-```sh
-npm run lint
-npm run build
-```
-
-## Principais funcionalidades
-
-- Cadastro e autenticação de usuários
-- Cadastro e consulta de lugares
-- Busca por nome, categoria e proximidade
-- Avaliações com notas e comentários
-- Cálculo da média das avaliações
-- Criação de roteiros com lugares ordenados
-- Favoritos
-- Postagens e feed
-- Fotografias associadas aos lugares
-- Organização de lugares por tags
-- Consulta otimizada de marcadores para o mapa
-
-## Persistência
-
-O projeto utiliza SQLite.
-
-O caminho do banco de dados pode ser configurado pela variável `ROLEMAP_DB_PATH`. As tabelas necessárias são inicializadas automaticamente quando o backend é iniciado.
-
-O caminho padrão para desenvolvimento é:
-
-```text
-./data/rolemap.sqlite
-```
-
-## Documentação da API
-
-A documentação interativa da API é disponibilizada pelo Swagger:
-
-```text
-http://localhost:3000/api-docs
-```
-
-No Swagger é possível cadastrar usuários, realizar login, autorizar requisições e testar as rotas da aplicação.
-
-Para utilizar rotas protegidas:
-
-1. Cadastre um usuário em `POST /api/users/register`.
-2. Faça login em `POST /api/users/login`.
-3. Copie o token retornado.
-4. Clique em **Authorize** no topo do Swagger.
-5. Informe o token solicitado.
-6. Execute as rotas protegidas.
-
-## Estrutura do projeto
-
-```text
-sistema-rolemap-apsoo/
-├── backend/
-│   ├── src/
-│   │   ├── application/
-│   │   ├── domain/
-│   │   ├── infrastructure/
-│   │   └── routes/
-│   └── tests/
-├── frontend/
-│   └── src/
-└── README.md
-```
-
-O backend está organizado em camadas para separar as regras de negócio, os casos de uso, a persistência e as rotas HTTP.
+Aplicação para descobrir lugares, compartilhar avaliações e montar roteiros. O frontend usa React e Vite. A API usa Node.js, Express e SQLite.
 
 ## Rodar a demo
 
-Com Node.js 22.13+ na linha 22 ou 24+ e as dependências dos dois projetos instaladas, execute na raiz:
+Com o Docker rodando, abra um terminal na raiz do projeto e execute:
 
 ```sh
-npm --prefix backend run demo
+docker compose up --build -d --wait
 ```
 
-Em outro terminal, abra o frontend da demo:
+Abra [localhost:8080](http://localhost:8080). O Compose sobe o frontend e a API, cria o banco da demo e gera a chave da sessão automaticamente. A demo já vem com lugares, avaliações, postagens e roteiros.
 
-```sh
-VITE_API_URL=http://127.0.0.1:3001/api npm run dev -- --host 127.0.0.1 --port 5174 --strictPort
-```
-
-Acesse [http://127.0.0.1:5174](http://127.0.0.1:5174). A base contém lugares fictícios no Recife com tags, avaliações, postagens, favoritos, roteiros e denúncias pendentes.
-
-| Conta local | E-mail | Senha |
+| Perfil | E-mail | Senha |
 | --- | --- | --- |
-| Visitante cadastrado | `demo@rolemap.test` | `RolemapDemo2026!` |
+| Usuário | `demo@rolemap.test` | `RolemapDemo2026!` |
 | Administrador | `admin@rolemap.test` | `RolemapDemo2026!` |
 
-O comando cria a base em `backend/data/demo/rolemap.sqlite` e guarda os uploads em `backend/data/demo/uploads/`. A API da demo escuta apenas em `127.0.0.1:3001`. A base e os uploads da demo são separados do ambiente padrão. Para criar apenas a base, use `npm --prefix backend run seed:demo`. A demo reaproveita o arquivo existente para preservar as alterações feitas durante a apresentação.
+Na conta de usuário, abra **Salvos** ou o roteiro **Sábado cultural**. Na conta de administrador, abra **Moderação**.
+
+Para parar a demo e preservar os dados:
+
+```sh
+docker compose down
+```
+
+## Rodar com banco vazio
+
+Para começar com banco vazio, use um projeto Docker separado. No Linux ou macOS:
+
+```sh
+ROLEMAP_DEMO=0 ROLEMAP_PORT=8082 docker compose -p rolemap-vazio up --build -d --wait
+```
+
+No PowerShell, use um terminal separado e defina `$env:ROLEMAP_DEMO = '0'` e `$env:ROLEMAP_PORT = '8082'` antes de rodar o trecho a partir de `docker compose`.
+
+Abra [localhost:8082](http://localhost:8082) e clique em **Criar conta**. Use `docker compose -p rolemap-vazio down` para parar.
+
+## Rodar sem Docker
+
+Use Node.js 22.13+ na linha 22 ou Node.js 24+. Na raiz:
+
+```sh
+npm --prefix backend ci
+npm --prefix frontend ci
+```
+
+Copie `backend/.env.example` para `backend/.env`, preencha `JWT_SECRET` e rode em terminais separados:
+
+```sh
+npm --prefix backend start
+npm run dev
+```
+
+Abra o endereço mostrado pelo Vite. A API fica na porta `3000`.
+
+Para rodar a demo sem Docker, use `npm --prefix backend run demo` no primeiro terminal. No segundo, defina `VITE_API_URL=http://127.0.0.1:3001/api` para o Vite e execute `npm run dev -- --host 127.0.0.1 --port 5174 --strictPort`. Abra [127.0.0.1:5174](http://127.0.0.1:5174) e use as contas acima.

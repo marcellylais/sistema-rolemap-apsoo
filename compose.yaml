@@ -1,0 +1,33 @@
+services:
+  api:
+    build: ./backend
+    command: ["node", "scripts/container-start.js"]
+    environment:
+      PORT: "3000"
+      JWT_SECRET: ${JWT_SECRET:-}
+      GOOGLE_MAPS_API_KEY: ${GOOGLE_MAPS_API_KEY:-}
+      ROLEMAP_DEMO: ${ROLEMAP_DEMO:-1}
+    volumes:
+      - sqlite:/app/data
+      - uploads:/app/uploads
+    healthcheck:
+      test:
+        - CMD
+        - node
+        - -e
+        - "fetch('http://127.0.0.1:3000/api/feed?limit=1').then(response => { if (!response.ok) process.exit(1) }).catch(() => process.exit(1))"
+      interval: 5s
+      timeout: 4s
+      retries: 6
+
+  web:
+    build: ./frontend
+    depends_on:
+      api:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:${ROLEMAP_PORT:-8080}:80"
+
+volumes:
+  sqlite:
+  uploads:

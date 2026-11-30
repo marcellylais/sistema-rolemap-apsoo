@@ -1,12 +1,11 @@
 import { randomBytes } from 'node:crypto';
 import { existsSync, linkSync, mkdirSync, mkdtempSync, rmSync } from 'node:fs';
-import { join } from 'node:path';
+import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createApplication, startServer } from '../src/server.js';
 
 const demoDirectory = fileURLToPath(new URL('../data/demo/', import.meta.url));
-const demoDatabase = join(demoDirectory, 'rolemap.sqlite');
-const jwtSecret = randomBytes(32).toString('hex');
+export const demoDatabase = join(demoDirectory, 'rolemap.sqlite');
 const demoPassword = 'RolemapDemo2026!';
 
 const places = [
@@ -74,7 +73,7 @@ async function populate({ database, services }) {
   database.prepare("UPDATE users SET role = 'admin' WHERE id = ?").run(admin.id);
 }
 
-async function seedDemo() {
+export async function seedDemo() {
   if (existsSync(demoDatabase)) {
     console.log(`Base demo existente: ${demoDatabase}`);
     return;
@@ -86,7 +85,7 @@ async function seedDemo() {
 
   try {
     const app = createApplication({
-      env: { JWT_SECRET: jwtSecret, ROLEMAP_DB_PATH: stagingDatabase },
+      env: { JWT_SECRET: randomBytes(32).toString('hex'), ROLEMAP_DB_PATH: stagingDatabase },
       uploadsDirectory: join(stagingDirectory, 'uploads'),
     });
     try {
@@ -107,11 +106,13 @@ async function seedDemo() {
   }
 }
 
-await seedDemo();
-if (!process.argv.includes('--seed-only')) {
-  await startServer({
-    env: { PORT: '3001', JWT_SECRET: jwtSecret, ROLEMAP_DB_PATH: demoDatabase },
-    host: '127.0.0.1',
-    uploadsDirectory: join(demoDirectory, 'uploads'),
-  });
+if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  await seedDemo();
+  if (!process.argv.includes('--seed-only')) {
+    await startServer({
+      env: { PORT: '3001', JWT_SECRET: randomBytes(32).toString('hex'), ROLEMAP_DB_PATH: demoDatabase },
+      host: '127.0.0.1',
+      uploadsDirectory: join(demoDirectory, 'uploads'),
+    });
+  }
 }
